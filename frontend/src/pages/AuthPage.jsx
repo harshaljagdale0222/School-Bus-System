@@ -97,15 +97,13 @@ function AuthPage() {
             {loading ? 'Processing...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
 
-          {initialized && (
-            <p style={{ textAlign: 'center', fontSize: '0.83rem', color: 'var(--color-text-muted)' }}>
-              {mode === 'login' ? (
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('register')} style={{ fontSize: '0.8rem' }}>Create new account instead</button>
-              ) : (
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('login')} style={{ fontSize: '0.8rem' }}>Sign in with existing account</button>
-              )}
-            </p>
-          )}
+          <p style={{ textAlign: 'center', fontSize: '0.83rem', color: 'var(--color-text-muted)' }}>
+            {mode === 'login' ? (
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('register')} style={{ fontSize: '0.8rem' }}>Create new account instead</button>
+            ) : (
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('login')} style={{ fontSize: '0.8rem' }}>Sign in with existing account</button>
+            )}
+          </p>
         </form>
       </div>
     </div>
