@@ -1,0 +1,164 @@
+import React, { useEffect, useState } from 'react';
+import { settingsAPI } from '../services/api';
+import PageHeader from '../components/common/PageHeader';
+import { useToast } from '../context/ToastContext';
+import { LoadingState, ErrorState } from '../components/common/StateFeedback';
+
+const paymentModes = ['Cash', 'UPI', 'Bank Transfer', 'Cheque'];
+
+export default function SettingsPage() {
+  const { showToast } = useToast();
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState('school');
+
+  useEffect(() => {
+    setLoading(true);
+    settingsAPI.get()
+      .then(r => setSettings(r.data?.data || {}))
+      .catch(e => setError(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await settingsAPI.update(settings);
+      showToast('Settings saved!', 'success');
+    } catch (e) { showToast(e.response?.data?.message || 'Error saving settings', 'error'); }
+    finally { setSaving(false); }
+  };
+
+  const set = (field, value) => setSettings(prev => ({ ...prev, [field]: value }));
+
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState message={error} />;
+
+  const tabs = [
+    { key: 'school', label: '🏫 School Profile' },
+    { key: 'fees', label: '💰 Fee Rules' },
+    { key: 'fuel', label: '⛽ Fuel Rates' },
+    { key: 'slabs', label: '📏 Distance Slabs' },
+  ];
+
+  return (
+    <div>
+      <PageHeader title="System Settings" subtitle="Configure school info, fee rules, fuel rates and distance slabs" icon="⚙️"
+        actions={<button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? 'Saving…' : '💾 Save Settings'}</button>}
+      />
+
+      <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
+        {tabs.map(t => (
+          <button key={t.key} onClick={() => setTab(t.key)}
+            style={{
+              padding: '10px 22px', borderRadius: 10, border: '1px solid', cursor: 'pointer',
+              borderColor: tab === t.key ? '#2563eb' : '#e2e8f0',
+              background: tab === t.key ? 'linear-gradient(135deg, #2563eb, #1d4ed8)' : '#ffffff',
+              color: tab === t.key ? '#ffffff' : '#334155',
+              fontWeight: tab === t.key ? 700 : 500,
+              boxShadow: tab === t.key ? '0 4px 12px rgba(37, 99, 235, 0.25)' : 'none',
+              transition: 'all 0.2s ease'
+            }}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="card" style={{ padding: 32, background: '#ffffff', borderRadius: 16 }}>
+        {tab === 'school' && (
+          <div>
+            <h6 style={{ color: '#0f172a', fontSize: '1.05rem', fontWeight: 700, marginBottom: 20, borderBottom: '1px solid #f1f5f9', paddingBottom: 12 }}>School & Owner Information</h6>
+            <div className="row">
+              {[
+                { label: 'School Name', key: 'schoolName' },
+                { label: 'Owner Name', key: 'ownerName' },
+                { label: 'Phone Number', key: 'phone' },
+                { label: 'Email', key: 'email' },
+                { label: 'GST Number', key: 'gstNumber' },
+                { label: 'School Days per Month', key: 'schoolDaysPerMonth', type: 'number' },
+              ].map(f => (
+                <div key={f.key} className="col-md-6 mb-3">
+                  <label className="form-label">{f.label}</label>
+                  <input type={f.type || 'text'} className="form-control" value={settings[f.key] || ''} onChange={e => set(f.key, f.type === 'number' ? Number(e.target.value) : e.target.value)} />
+                </div>
+              ))}
+              <div className="col-12 mb-3">
+                <label className="form-label">Address</label>
+                <textarea className="form-control" rows={3} value={settings.address || ''} onChange={e => set('address', e.target.value)} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'fees' && (
+          <div>
+            <h6 style={{ color: '#0f172a', fontSize: '1.05rem', fontWeight: 700, marginBottom: 20, borderBottom: '1px solid #f1f5f9', paddingBottom: 12 }}>Fee & Payment Rules</h6>
+            <div className="row">
+              {[
+                { label: 'Fee Due Day of Month', key: 'feeDueDay', type: 'number' },
+                { label: 'Second Child Discount (%)', key: 'secondChildDiscountPercent', type: 'number' },
+                { label: 'Late Payment Fee (₹)', key: 'lateFeeAmount', type: 'number' },
+                { label: 'Target Profit Margin (%)', key: 'targetProfitMarginPercent', type: 'number' },
+              ].map(f => (
+                <div key={f.key} className="col-md-6 mb-3">
+                  <label className="form-label">{f.label}</label>
+                  <input type="number" className="form-control" value={settings[f.key] || 0} onChange={e => set(f.key, Number(e.target.value))} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {tab === 'fuel' && (
+          <div>
+            <h6 style={{ color: '#0f172a', fontSize: '1.05rem', fontWeight: 700, marginBottom: 20, borderBottom: '1px solid #f1f5f9', paddingBottom: 12 }}>Default Fuel Rates</h6>
+            <div className="row">
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Diesel Rate (₹/litre)</label>
+                <input type="number" step="0.5" className="form-control"
+                  value={settings.defaultFuelRates?.diesel || 0}
+                  onChange={e => set('defaultFuelRates', { ...settings.defaultFuelRates, diesel: Number(e.target.value) })} />
+              </div>
+              <div className="col-md-6 mb-3">
+                <label className="form-label">CNG Rate (₹/kg)</label>
+                <input type="number" step="0.5" className="form-control"
+                  value={settings.defaultFuelRates?.cng || 0}
+                  onChange={e => set('defaultFuelRates', { ...settings.defaultFuelRates, cng: Number(e.target.value) })} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'slabs' && (
+          <div>
+            <h6 style={{ color: '#0f294a', marginBottom: 16 }}>Distance Slabs (for Fee Calculation)</h6>
+            <table className="table table-sm table-bordered">
+              <thead><tr><th>Slab Label</th><th>Min KM</th><th>Max KM</th><th>Monthly Fee (₹)</th><th></th></tr></thead>
+              <tbody>
+                {(settings.distanceSlabs || []).map((s, i) => (
+                  <tr key={i}>
+                    <td><input className="form-control form-control-sm" value={s.label || ''} onChange={e => { const sl = [...settings.distanceSlabs]; sl[i] = { ...sl[i], label: e.target.value }; set('distanceSlabs', sl); }} /></td>
+                    <td><input type="number" className="form-control form-control-sm" value={s.minKm ?? ''} onChange={e => { const sl = [...settings.distanceSlabs]; sl[i] = { ...sl[i], minKm: Number(e.target.value) }; set('distanceSlabs', sl); }} /></td>
+                    <td><input type="number" className="form-control form-control-sm" value={s.maxKm ?? ''} onChange={e => { const sl = [...settings.distanceSlabs]; sl[i] = { ...sl[i], maxKm: Number(e.target.value) }; set('distanceSlabs', sl); }} /></td>
+                    <td><input type="number" className="form-control form-control-sm" value={s.fee ?? ''} onChange={e => { const sl = [...settings.distanceSlabs]; sl[i] = { ...sl[i], fee: Number(e.target.value) }; set('distanceSlabs', sl); }} /></td>
+                    <td><button className="btn btn-sm btn-danger" onClick={() => set('distanceSlabs', settings.distanceSlabs.filter((_, j) => j !== i))}>✕</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <button className="btn btn-sm btn-outline-primary"
+              onClick={() => set('distanceSlabs', [...(settings.distanceSlabs || []), { label: '', minKm: 0, maxKm: 0, fee: 0 }])}>
+              + Add Slab
+            </button>
+          </div>
+        )}
+
+        <div style={{ marginTop: 24, borderTop: '1px solid #e5e7eb', paddingTop: 16 }}>
+          <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? 'Saving…' : '💾 Save All Settings'}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
