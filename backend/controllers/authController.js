@@ -82,7 +82,11 @@ export const loginOwner = async (req, res, next) => {
 
     const user = await User.findOne({ email: String(email).toLowerCase().trim() });
     if (!user) {
-      return sendError(res, 401, 'Invalid email or password.');
+      return sendError(
+        res,
+        404,
+        'Account not found. Your database does not exist yet — please create a new account.'
+      );
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
