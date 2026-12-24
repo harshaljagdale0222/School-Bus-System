@@ -84,13 +84,9 @@ function StaffPage() {
           <FormField label="Full Name" required><TextInput value={form.name} onChange={set('name')} placeholder="Staff full name" /></FormField>
           <FormField label="Role"><SelectInput value={form.role} onChange={set('role')} options={[{ value: 'Driver', label: 'Driver' }, { value: 'Attendant', label: 'Attendant' }]} /></FormField>
           <FormField label="Contact Number" required><TextInput value={form.contactNumber} onChange={set('contactNumber')} placeholder="10-digit mobile" /></FormField>
-          <FormField label="License Number"><TextInput value={form.licenseNumber} onChange={set('licenseNumber')} placeholder="Driving license (drivers)" /></FormField>
           <FormField label="Assigned Vehicle"><SelectInput value={form.assignedVehicle} onChange={set('assignedVehicle')} placeholder="-- No Vehicle --" options={vehicles.map((v) => ({ value: v._id, label: `${v.vehicleNumber} (${v.vehicleType})` }))} /></FormField>
           <FormField label="Pay Type"><SelectInput value={form.payType} onChange={set('payType')} options={[{ value: 'Monthly', label: 'Monthly Salary' }, { value: 'Daily', label: 'Daily Wage' }]} /></FormField>
           <FormField label="Monthly Salary (₹)"><TextInput type="number" min="0" value={form.monthlySalary} onChange={set('monthlySalary')} placeholder="e.g. 18000" /></FormField>
-          <FormField label="Daily Wage (₹)"><TextInput type="number" min="0" value={form.dailyWage} onChange={set('dailyWage')} placeholder="For daily-paid staff" /></FormField>
-          <FormField label="Overtime Rate (₹/hr)"><TextInput type="number" min="0" value={form.overtimeRatePerHour} onChange={set('overtimeRatePerHour')} /></FormField>
-          <FormField label="Extra Trip Rate (₹/trip)"><TextInput type="number" min="0" value={form.extraTripRate} onChange={set('extraTripRate')} /></FormField>
           <FormField label="Address" full><TextInput value={form.address} onChange={set('address')} placeholder="Residential address" /></FormField>
           <FormField label="Status"><SelectInput value={form.status} onChange={set('status')} options={[{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }]} /></FormField>
         </form>
