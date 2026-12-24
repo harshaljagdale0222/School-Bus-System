@@ -54,6 +54,9 @@ export default function FeesPage() {
 
   const save = async () => {
     if (!form.studentId) return showToast('Select a student', 'error');
+    if (!form.feeMonth) return showToast('Select a fee month', 'error');
+    if (form.amountPaid === '' || Number(form.amountPaid) <= 0) return showToast('Enter a valid amount paid', 'error');
+    if (!form.paymentMode) return showToast('Select a payment mode', 'error');
     setSaving(true);
     try {
       await feesAPI.create({
@@ -218,11 +221,11 @@ export default function FeesPage() {
               <input type="month" className="form-control" value={form.feeMonth} onChange={e => setForm({ ...form, feeMonth: e.target.value })} />
             </div>
             <div className="form-group mb-3">
-              <label className="form-label">Amount Paid (₹)</label>
-              <input type="number" className="form-control" value={form.amountPaid} onChange={e => setForm({ ...form, amountPaid: Number(e.target.value) })} />
+              <label className="form-label">Amount Paid (₹) *</label>
+              <input type="number" className="form-control" value={form.amountPaid} onChange={e => setForm({ ...form, amountPaid: e.target.value })} />
             </div>
             <div className="form-group mb-3">
-              <label className="form-label">Payment Mode</label>
+              <label className="form-label">Payment Mode *</label>
               <select className="form-control" value={form.paymentMode} onChange={e => setForm({ ...form, paymentMode: e.target.value })}>
                 {paymentModes.map(m => <option key={m}>{m}</option>)}
               </select>
@@ -230,20 +233,12 @@ export default function FeesPage() {
           </div>
           <div className="col-md-6">
             <div className="form-group mb-3">
-              <label className="form-label">Late Fee (₹)</label>
-              <input type="number" className="form-control" value={form.lateFee} onChange={e => setForm({ ...form, lateFee: Number(e.target.value) })} />
-            </div>
-            <div className="form-group mb-3">
               <label className="form-label">Additional Charges (₹)</label>
-              <input type="number" className="form-control" value={form.additionalCharges} onChange={e => setForm({ ...form, additionalCharges: Number(e.target.value) })} />
+              <input type="number" className="form-control" value={form.additionalCharges} onChange={e => setForm({ ...form, additionalCharges: e.target.value })} />
             </div>
             <div className="form-group mb-3">
               <label className="form-label">Discount (₹)</label>
-              <input type="number" className="form-control" value={form.discount} onChange={e => setForm({ ...form, discount: Number(e.target.value) })} />
-            </div>
-            <div className="form-group mb-3">
-              <label className="form-label">Notes</label>
-              <textarea className="form-control" rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} />
+              <input type="number" className="form-control" value={form.discount} onChange={e => setForm({ ...form, discount: e.target.value })} />
             </div>
           </div>
         </div>
