@@ -125,39 +125,6 @@ export default function RouteCostSheetPage() {
           </div>
         </div>
 
-        {/* Tool 02 */}
-        <div className="card" style={{ borderTop: '4px solid #10b981' }}>
-          <div className="card-header">
-            <div>
-              <div className="card-title">Tool 02: Diesel / CNG Cost</div>
-              <div className="card-subtitle">Linked to km from Tool 01</div>
-            </div>
-            <span className="badge badge-success">Tool 02</span>
-          </div>
-          <div className="card-body">
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Fuel Rate (₹/litre or kg)</label>
-                <input type="number" placeholder="0" className="form-control" value={t2.fuelPrice === 0 ? '' : t2.fuelPrice} onChange={e => setT2({ ...t2, fuelPrice: Number(e.target.value) })} />
-              </div>
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Mileage (km/L or kg)</label>
-                <input type="number" placeholder="0" className="form-control" value={t2.mileage === 0 ? '' : t2.mileage} onChange={e => setT2({ ...t2, mileage: Number(e.target.value) })} />
-              </div>
-            </div>
-            <div style={{ background: '#f8fafc', padding: 14, borderRadius: 10, border: '1px solid #e2e8f0' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                <span style={{ color: '#64748b' }}>Fuel ₹ a km:</span>
-                <strong>{INR(r2.fuelCostPerKm)}</strong>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#64748b' }}>Monthly Fuel Cost:</span>
-                <strong style={{ color: '#10b981', fontSize: '1.05rem' }}>{INR(r2.monthlyFuelCost)}</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Tool 03 */}
         <div className="card" style={{ borderTop: '4px solid #f59e0b' }}>
           <div className="card-header">

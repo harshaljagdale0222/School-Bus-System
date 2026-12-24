@@ -156,17 +156,6 @@ function StudentsPage() {
           <FormField label="Parent / Guardian Name" required error={errs.parentName}><TextInput value={form.parentName} onChange={set('parentName')} placeholder="Parent full name" error={errs.parentName} /></FormField>
           <FormField label="Contact Number" required error={errs.contactNumber}><TextInput value={form.contactNumber} onChange={set('contactNumber')} placeholder="10-digit mobile" error={errs.contactNumber} /></FormField>
           <FormField label="Address" required error={errs.address} full><TextInput value={form.address} onChange={set('address')} placeholder="Residential address" error={errs.address} /></FormField>
-          <FormField label="Assigned Route">
-            <SelectInput value={form.route} onChange={set('route')} placeholder="-- Select Route --"
-              options={routes.map((r) => ({ value: r._id, label: r.routeName }))} />
-          </FormField>
-          <FormField label="Pickup Stop">
-            <SelectInput value={form.stop} onChange={set('stop')} placeholder="-- Select Stop --"
-              options={filteredStops.map((s) => ({ value: s._id, label: `${s.stopName} (${s.distanceFromSchoolKm} km)` }))} />
-          </FormField>
-          <FormField label="Distance from School (km)" hint="Used for fee slab calculation">
-            <TextInput type="number" min="0" step="0.1" value={form.distanceFromSchoolKm} onChange={set('distanceFromSchoolKm')} placeholder="e.g. 5.5" />
-          </FormField>
           <FormField label="Monthly Fee (₹)" required error={errs.monthlyFee}><TextInput type="number" min="0" value={form.monthlyFee} onChange={set('monthlyFee')} placeholder="e.g. 1200" error={errs.monthlyFee} /></FormField>
           <FormField label="Status">
             <SelectInput value={form.status} onChange={set('status')} options={[{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }]} />
