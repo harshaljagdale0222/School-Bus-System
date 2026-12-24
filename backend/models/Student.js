@@ -58,6 +58,12 @@ const studentSchema = new mongoose.Schema(
       required: [true, 'Monthly transportation fee is required'],
       min: [0, 'Fee cannot be negative'],
     },
+    feeDueDay: {
+      type: Number,
+      min: 1,
+      max: 31,
+      default: 5,
+    },
     isSecondChild: {
       type: Boolean,
       default: false,

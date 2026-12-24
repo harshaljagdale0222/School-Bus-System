@@ -6,6 +6,7 @@ import Modal from '../components/common/Modal';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import { LoadingState, ErrorState, EmptyState } from '../components/common/StateFeedback';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 import { exportToPDF, exportToExcel, INR } from '../utils/exportUtils';
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -19,6 +20,7 @@ const statusBadge = (status) => {
 
 export default function FeesPage() {
   const { addToast: showToast } = useToast();
+  const { user } = useAuth();
   const [fees, setFees] = useState([]);
   const [students, setStudents] = useState([]);
   const [settings, setSettings] = useState({});
@@ -99,6 +101,25 @@ export default function FeesPage() {
     else summary.unpaid++;
   });
 
+  const sendWhatsApp = (row) => {
+    const rawPhone = String(row.student?.contactNumber || '').replace(/\D/g, '');
+    if (!rawPhone) return showToast('Parent contact number not found', 'error');
+    const phone = rawPhone.length === 10 ? `91${rawPhone}` : rawPhone;
+    const base = row.netFeeDue ?? row.baseFee ?? 0;
+    const paid = row.amountPaid ?? 0;
+    const pending = row.pendingAmount ?? Math.max(0, base - paid);
+    const amount = pending > 0 ? pending : base;
+    const transportName = user?.schoolName || 'School Bus Service';
+    const ownerName = user?.name || 'Transport Owner';
+    const msg =
+      `Hello, this is a fee reminder from *${transportName}* (Owner: ${ownerName}).\n\n` +
+      `Student: *${row.student?.name || '-'}*\n` +
+      `Fee Month: *${row.feeMonth || '-'}*\n` +
+      `Amount Due: *₹${amount}*\n\n` +
+      `Please pay the bus fee at the earliest. Thank you!`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+  };
+
   const cols = [
     { label: 'Student', key: 'student', render: (r) => r.student?.name || '-' },
     { label: 'Class', key: 'class', render: (r) => r.student?.class || '-' },
@@ -112,6 +133,7 @@ export default function FeesPage() {
     { label: 'Actions', key: '_id', render: (r) => (
       <div style={{ display: 'flex', gap: 6 }}>
         <button className="btn btn-sm btn-outline-primary" onClick={() => { setShowHistory(r.student); loadHistory(r.student?._id); }}>History</button>
+        <button className="btn btn-sm" style={{ background: '#16a34a', color: '#fff', border: 'none' }} onClick={() => sendWhatsApp(r)}>WhatsApp</button>
         <button className="btn btn-sm btn-danger" onClick={() => setDelId(r._id)}>Delete</button>
       </div>
     )},
