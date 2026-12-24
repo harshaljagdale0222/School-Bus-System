@@ -49,7 +49,7 @@ function AuthPage() {
           <div style={{ width: 54, height: 54, background: 'rgba(255,255,255,0.15)', borderRadius: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
             <Bus size={28} />
           </div>
-          <h1 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: 4 }}>School Bus & Van Management</h1>
+          <h1 style={{ fontSize: '1.3rem', fontWeight: 700, marginBottom: 4 }}>Sairaj Tours and Travels</h1>
           <p style={{ opacity: 0.85, fontSize: '0.85rem' }}>{mode === 'login' ? 'Sign in to your administrator account' : 'Create the owner administrator account'}</p>
         </div>
 
@@ -97,13 +97,15 @@ function AuthPage() {
             {loading ? 'Processing...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
 
-          <p style={{ textAlign: 'center', fontSize: '0.83rem', color: 'var(--color-text-muted)' }}>
-            {mode === 'login' ? (
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('register')} style={{ fontSize: '0.8rem' }}>Create new account instead</button>
-            ) : (
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('login')} style={{ fontSize: '0.8rem' }}>Sign in with existing account</button>
-            )}
-          </p>
+          {!initialized && (
+            <p style={{ textAlign: 'center', fontSize: '0.83rem', color: 'var(--color-text-muted)' }}>
+              {mode === 'login' ? (
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('register')} style={{ fontSize: '0.8rem' }}>Create new account instead</button>
+              ) : (
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => setMode('login')} style={{ fontSize: '0.8rem' }}>Sign in with existing account</button>
+              )}
+            </p>
+          )}
         </form>
       </div>
     </div>

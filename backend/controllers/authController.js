@@ -30,6 +30,15 @@ export const getAuthStatus = async (req, res, next) => {
  */
 export const registerOwner = async (req, res, next) => {
   try {
+    const existingCount = await User.countDocuments();
+    if (existingCount > 0) {
+      return sendError(
+        res,
+        403,
+        'Owner administrator account already exists. Please log in instead.'
+      );
+    }
+
     const { name, email, password, schoolName } = req.body;
     if (!name || !email || !password || password.length < 6) {
       return sendError(
