@@ -109,7 +109,7 @@ export default function FeesPage() {
     const paid = row.amountPaid ?? 0;
     const pending = row.pendingAmount ?? Math.max(0, base - paid);
     const amount = pending > 0 ? pending : base;
-    const transportName = user?.schoolName || 'School Bus Service';
+    const transportName = user?.schoolName || 'Sairaj Tours and Travels';
     const ownerName = user?.name || 'Transport Owner';
     const msg =
       `Hello, this is a fee reminder from *${transportName}* (Owner: ${ownerName}).\n\n` +

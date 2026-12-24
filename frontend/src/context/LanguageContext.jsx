@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from 'react';
 
 const TRANSLATIONS = {
   en: {
-    appTitle: 'School Bus & Van Management System',
+    appTitle: 'Sairaj Tours and Travels',
     appSubtitle: 'Fleet & Fee Operations',
     systemHealthTitle: 'System Health & Diagnostics',
     systemHealthSubtitle: 'Live Express API and MongoDB connection verification',

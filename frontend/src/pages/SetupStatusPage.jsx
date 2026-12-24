@@ -45,7 +45,7 @@ function SetupStatusPage() {
               <Bus size={26} />
             </div>
             <div>
-              <h1>School Bus &amp; Van Management System</h1>
+              <h1>Sairaj Tours and Travels</h1>
               <p>MERN Stack Foundation &amp; Connectivity Check</p>
             </div>
           </div>
