@@ -69,7 +69,12 @@ function StaffPage() {
     { header: 'Vehicle', render: (r) => r.assignedVehicle?.vehicleNumber || '-', key: 'v' },
     { header: 'Monthly Salary', render: (r) => `₹${(r.monthlySalary || 0).toLocaleString('en-IN')}`, key: 'sal' },
     { header: 'Advance', render: (r) => r.advanceTaken ? `₹${r.advanceTaken.toLocaleString('en-IN')}${r.advanceDate ? ` (${r.advanceDate})` : ''}` : '₹0', key: 'adv' },
-    { header: 'Remaining', render: (r) => <strong style={{ color: '#15803d' }}>₹{Math.max(0, (r.monthlySalary || 0) - (r.advanceTaken || 0)).toLocaleString('en-IN')}</strong>, key: 'rem' },
+    { header: 'Remaining', render: (r) => {
+      const diff = (r.monthlySalary || 0) - (r.advanceTaken || 0);
+      return diff < 0
+        ? <strong style={{ color: '#dc2626' }}>Extra: ₹{Math.abs(diff).toLocaleString('en-IN')}</strong>
+        : <strong style={{ color: '#15803d' }}>₹{diff.toLocaleString('en-IN')}</strong>;
+    }, key: 'rem' },
     { header: 'Pay Type', accessor: 'payType' },
     { header: 'Status', render: (r) => <span className={`badge ${r.status === 'Active' ? 'badge-success' : 'badge-navy'}`}>{r.status}</span>, key: 'status' },
     { header: 'Actions', key: 'actions', searchable: false, render: (r) => <div style={{ display: 'flex', gap: 6 }}><button className="btn btn-sm" style={{ background: '#16a34a', color: '#fff', border: 'none' }} onClick={() => { setAdvStaff(r); setAdvForm({ amount: '', date: new Date().toISOString().slice(0, 10) }); }}>+ Advance</button><button className="btn btn-outline btn-sm" onClick={() => openEdit(r)}><Pencil size={13} /></button><button className="btn btn-danger btn-sm" onClick={() => { setDelTarget(r); setConfirmOpen(true); }}><Trash2 size={13} /></button></div> },
@@ -143,8 +148,6 @@ function StaffPage() {
           <FormField label="Assigned Vehicle"><SelectInput value={form.assignedVehicle} onChange={set('assignedVehicle')} placeholder="-- No Vehicle --" options={vehicles.map((v) => ({ value: v._id, label: `${v.vehicleNumber} (${v.vehicleType})` }))} /></FormField>
           <FormField label="Pay Type"><SelectInput value={form.payType} onChange={set('payType')} options={[{ value: 'Monthly', label: 'Monthly Salary' }, { value: 'Daily', label: 'Daily Wage' }]} /></FormField>
           <FormField label="Monthly Salary (₹)"><TextInput type="number" min="0" value={form.monthlySalary} onChange={set('monthlySalary')} placeholder="e.g. 18000" /></FormField>
-          <FormField label="Advance Taken (₹)"><TextInput type="number" min="0" value={form.advanceTaken} onChange={set('advanceTaken')} placeholder="e.g. 1000" /></FormField>
-          <FormField label="Advance Date"><TextInput type="date" value={form.advanceDate} onChange={set('advanceDate')} /></FormField>
           <FormField label="Address" full><TextInput value={form.address} onChange={set('address')} placeholder="Residential address" /></FormField>
           <FormField label="Status"><SelectInput value={form.status} onChange={set('status')} options={[{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }]} /></FormField>
         </form>
@@ -202,7 +205,12 @@ function StaffPage() {
 
         <div style={{ background: '#f8fafc', padding: 12, borderRadius: 8, marginBottom: 12, display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
           <span>Total Advance: <strong>₹{(advStaff?.advanceTaken || 0).toLocaleString('en-IN')}</strong></span>
-          <span>Remaining Salary: <strong style={{ color: '#15803d' }}>₹{Math.max(0, (advStaff?.monthlySalary || 0) - (advStaff?.advanceTaken || 0)).toLocaleString('en-IN')}</strong></span>
+          <span>Remaining Salary: {(() => {
+            const diff = (advStaff?.monthlySalary || 0) - (advStaff?.advanceTaken || 0);
+            return diff < 0
+              ? <strong style={{ color: '#dc2626' }}>Extra Taken: ₹{Math.abs(diff).toLocaleString('en-IN')}</strong>
+              : <strong style={{ color: '#15803d' }}>₹{diff.toLocaleString('en-IN')}</strong>;
+          })()}</span>
         </div>
 
         {(advStaff?.advanceHistory || []).length === 0 ? (
