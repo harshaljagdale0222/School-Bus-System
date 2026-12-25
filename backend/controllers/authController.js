@@ -125,3 +125,55 @@ export const loginOwner = async (req, res, next) => {
 export const getMe = async (req, res) => {
   return sendSuccess(res, 200, 'Profile fetched', { user: req.user });
 };
+
+/**
+ * PUT /api/auth/account
+ * Allows the logged-in owner to update email and/or password.
+ */
+export const updateAccount = async (req, res, next) => {
+  try {
+    const { currentPassword, newEmail, newPassword } = req.body;
+    if (!currentPassword) {
+      return sendError(res, 400, 'Current password is required.');
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return sendError(res, 404, 'Account not found.');
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isMatch) {
+      return sendError(res, 401, 'Current password is incorrect.');
+    }
+
+    if (newEmail && String(newEmail).trim()) {
+      const normalized = String(newEmail).toLowerCase().trim();
+      if (!/\S+@\S+\.\S+/.test(normalized)) {
+        return sendError(res, 400, 'Please enter a valid email address.');
+      }
+      user.email = normalized;
+    }
+
+    if (newPassword) {
+      if (String(newPassword).length < 6) {
+        return sendError(res, 400, 'New password must be at least 6 characters.');
+      }
+      user.passwordHash = await bcrypt.hash(newPassword, 10);
+    }
+
+    await user.save();
+
+    return sendSuccess(res, 200, 'Account updated successfully', {
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        schoolName: user.schoolName,
+      },
+    });
+  } catch (err) {
+    return next(err);
+  }
+};

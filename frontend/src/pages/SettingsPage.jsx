@@ -1,18 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { settingsAPI } from '../services/api';
+import { settingsAPI, authAPI } from '../services/api';
 import PageHeader from '../components/common/PageHeader';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 import { LoadingState, ErrorState } from '../components/common/StateFeedback';
 
 const paymentModes = ['Cash', 'UPI', 'Bank Transfer', 'Cheque'];
 
 export default function SettingsPage() {
-  const { showToast } = useToast();
+  const { addToast: showToast } = useToast();
+  const { user } = useAuth();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState('school');
+  const [acct, setAcct] = useState({ currentPassword: '', newEmail: '', newPassword: '' });
+  const [acctSaving, setAcctSaving] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -41,6 +45,7 @@ export default function SettingsPage() {
     { key: 'fees', label: '💰 Fee Rules' },
     { key: 'fuel', label: '⛽ Fuel Rates' },
     { key: 'slabs', label: '📏 Distance Slabs' },
+    { key: 'account', label: '🔐 Account (Email / Password)' },
   ];
 
   return (
@@ -151,6 +156,53 @@ export default function SettingsPage() {
             <button className="btn btn-sm btn-outline-primary"
               onClick={() => set('distanceSlabs', [...(settings.distanceSlabs || []), { label: '', minKm: 0, maxKm: 0, fee: 0 }])}>
               + Add Slab
+            </button>
+          </div>
+        )}
+
+        {tab === 'account' && (
+          <div>
+            <h6 style={{ color: '#0f294a', marginBottom: 16 }}>Change Login Email or Password</h6>
+            <div className="row">
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Current Email</label>
+                <input className="form-control" value={user?.email || ''} disabled />
+              </div>
+              <div className="col-md-6 mb-3">
+                <label className="form-label">New Email (optional)</label>
+                <input type="email" className="form-control" placeholder="Enter new email" value={acct.newEmail} onChange={e => setAcct({ ...acct, newEmail: e.target.value })} />
+              </div>
+              <div className="col-md-6 mb-3">
+                <label className="form-label">Current Password *</label>
+                <input type="password" className="form-control" placeholder="Required to save changes" value={acct.currentPassword} onChange={e => setAcct({ ...acct, currentPassword: e.target.value })} />
+              </div>
+              <div className="col-md-6 mb-3">
+                <label className="form-label">New Password (optional)</label>
+                <input type="password" className="form-control" placeholder="Min 6 characters" value={acct.newPassword} onChange={e => setAcct({ ...acct, newPassword: e.target.value })} />
+              </div>
+            </div>
+            <button
+              className="btn btn-primary"
+              disabled={acctSaving}
+              onClick={async () => {
+                if (!acct.currentPassword) return showToast('Enter current password', 'error');
+                if (!acct.newEmail && !acct.newPassword) return showToast('Enter new email or new password', 'error');
+                setAcctSaving(true);
+                try {
+                  const res = await authAPI.updateAccount(acct);
+                  if (res?.data?.user) {
+                    localStorage.setItem('sbms_user', JSON.stringify(res.data.user));
+                  }
+                  showToast('Account updated! Please refresh or log in again.', 'success');
+                  setAcct({ currentPassword: '', newEmail: '', newPassword: '' });
+                } catch (e) {
+                  showToast(e.message || 'Error updating account', 'error');
+                } finally {
+                  setAcctSaving(false);
+                }
+              }}
+            >
+              {acctSaving ? 'Updating…' : 'Update Email / Password'}
             </button>
           </div>
         )}
