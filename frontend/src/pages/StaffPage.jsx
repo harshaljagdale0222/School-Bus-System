@@ -7,6 +7,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog';
 import { FormField, TextInput, SelectInput } from '../components/common/FormField';
 import { useToast } from '../context/ToastContext';
 import { staffAPI, vehiclesAPI } from '../services/api';
+import { exportToExcel } from '../utils/exportUtils';
 
 const EMPTY = { name: '', role: 'Driver', contactNumber: '', address: '', licenseNumber: '', assignedVehicle: '', payType: 'Monthly', monthlySalary: '', advanceTaken: '', advanceDate: '', dailyWage: '', overtimeRatePerHour: 100, extraTripRate: 150, status: 'Active' };
 
@@ -23,7 +24,7 @@ function StaffPage() {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const [advStaff, setAdvStaff] = useState(null);
-  const [advForm, setAdvForm] = useState({ amount: '', date: new Date().toISOString().slice(0, 10) });
+  const [advForm, setAdvForm] = useState({ amount: '', date: new Date().toISOString().slice(0, 10), mode: 'Cash' });
 
   const fetchAll = useCallback(async () => {
     setLoading(true); setError('');
@@ -77,7 +78,30 @@ function StaffPage() {
   return (
     <>
       <PageHeader title="Driver & Attendant Management" subtitle={`${staff.length} staff members`}
-        actions={<button className="btn btn-primary" onClick={() => { setEditing(null); setForm(EMPTY); setModalOpen(true); }}><Plus size={16} /> Add Staff</button>} />
+        actions={
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                const rows = staff.map((s) => ({
+                  'Staff ID': s.staffId || '-',
+                  Name: s.name || '-',
+                  Role: s.role || '-',
+                  Contact: s.contactNumber || '-',
+                  Vehicle: s.assignedVehicle?.vehicleNumber || '-',
+                  'Monthly Salary': s.monthlySalary || 0,
+                  'Total Advance': s.advanceTaken || 0,
+                  'Remaining Salary': Math.max(0, (s.monthlySalary || 0) - (s.advanceTaken || 0)),
+                  'Advance Ledger': (s.advanceHistory || []).map((h) => `${h.date}: ₹${h.amount} (${h.mode || 'Cash'})`).join(' | ') || '-',
+                }));
+                exportToExcel('staff_salary_ledger', rows);
+              }}
+            >
+              Export Excel
+            </button>
+            <button className="btn btn-primary" onClick={() => { setEditing(null); setForm(EMPTY); setModalOpen(true); }}><Plus size={16} /> Add Staff</button>
+          </div>
+        } />
       <DataTable columns={columns} data={staff} rowKey="_id" loading={loading} error={error} onRetry={fetchAll}
         searchPlaceholder="Search by name, role..."
         filters={[{ key: 'role', label: 'Role', options: [{ value: 'Driver', label: 'Driver' }, { value: 'Attendant', label: 'Attendant' }] }, { key: 'status', label: 'Status', options: [{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }] }]}
@@ -99,13 +123,22 @@ function StaffPage() {
       </Modal>
       <Modal isOpen={!!advStaff} onClose={() => setAdvStaff(null)} title={`Daily Advance — ${advStaff?.name || ''}`} size="md">
         <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          <div style={{ flex: 1, minWidth: 130 }}>
+          <div style={{ flex: 1, minWidth: 110 }}>
             <label className="form-label">Amount (₹) *</label>
             <input type="number" className="form-control" placeholder="e.g. 500" value={advForm.amount} onChange={e => setAdvForm({ ...advForm, amount: e.target.value })} />
           </div>
-          <div style={{ flex: 1, minWidth: 140 }}>
+          <div style={{ flex: 1, minWidth: 130 }}>
             <label className="form-label">Date *</label>
             <input type="date" className="form-control" value={advForm.date} onChange={e => setAdvForm({ ...advForm, date: e.target.value })} />
+          </div>
+          <div style={{ flex: 1, minWidth: 110 }}>
+            <label className="form-label">Mode *</label>
+            <select className="form-control" value={advForm.mode} onChange={e => setAdvForm({ ...advForm, mode: e.target.value })}>
+              <option value="Cash">Cash</option>
+              <option value="Online">Online</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
           </div>
           <button
             type="button"
@@ -117,7 +150,7 @@ function StaffPage() {
               if (!advForm.date) return toast.error('Select date');
               setSaving(true);
               try {
-                const nextHist = [...(advStaff.advanceHistory || []), { amount: amt, date: advForm.date }];
+                const nextHist = [...(advStaff.advanceHistory || []), { amount: amt, date: advForm.date, mode: advForm.mode || 'Cash' }];
                 const totalAdv = nextHist.reduce((s, x) => s + Number(x.amount || 0), 0);
                 const res = await staffAPI.update(advStaff._id, {
                   advanceHistory: nextHist,
@@ -126,7 +159,7 @@ function StaffPage() {
                 });
                 toast.success(`Added ₹${amt} advance`);
                 setAdvStaff(res.data || { ...advStaff, advanceHistory: nextHist, advanceTaken: totalAdv, advanceDate: advForm.date });
-                setAdvForm({ amount: '', date: new Date().toISOString().slice(0, 10) });
+                setAdvForm({ amount: '', date: new Date().toISOString().slice(0, 10), mode: 'Cash' });
                 fetchAll();
               } catch (err) {
                 toast.error(err.message);
@@ -148,12 +181,13 @@ function StaffPage() {
           <p style={{ color: '#64748b', fontSize: '0.85rem', textAlign: 'center', margin: '12px 0' }}>No daily advance entries yet.</p>
         ) : (
           <table className="table table-sm table-bordered">
-            <thead><tr><th>Date</th><th>Amount</th><th></th></tr></thead>
+            <thead><tr><th>Date</th><th>Amount</th><th>Mode</th><th></th></tr></thead>
             <tbody>
               {(advStaff?.advanceHistory || []).map((entry, idx) => (
                 <tr key={idx}>
                   <td>{entry.date}</td>
                   <td>₹{Number(entry.amount || 0).toLocaleString('en-IN')}</td>
+                  <td>{entry.mode || 'Cash'}</td>
                   <td style={{ width: 40, textAlign: 'center' }}>
                     <button
                       type="button"
