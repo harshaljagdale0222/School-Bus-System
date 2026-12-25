@@ -190,7 +190,7 @@ function StudentsPage() {
           <FormField label="Student Name" required error={errs.name}><TextInput value={form.name} onChange={set('name')} placeholder="Full name" error={errs.name} /></FormField>
           <FormField label="Class / Grade"><TextInput value={form.classGrade} onChange={set('classGrade')} placeholder="e.g. 5th A" /></FormField>
           <FormField label="Parent / Guardian Name" required error={errs.parentName}><TextInput value={form.parentName} onChange={set('parentName')} placeholder="Parent full name" error={errs.parentName} /></FormField>
-          <FormField label="Contact Number" required error={errs.contactNumber}><TextInput value={form.contactNumber} onChange={set('contactNumber')} placeholder="10-digit mobile" error={errs.contactNumber} /></FormField>
+          <FormField label="Contact Number" required error={errs.contactNumber}><TextInput value={form.contactNumber} maxLength={10} onChange={(e) => setForm((p) => ({ ...p, contactNumber: e.target.value.replace(/\D/g, '').slice(0, 10) }))} placeholder="10-digit mobile" error={errs.contactNumber} /></FormField>
           <FormField label="Address" required error={errs.address} full><TextInput value={form.address} onChange={set('address')} placeholder="Residential address" error={errs.address} /></FormField>
           <FormField label="Monthly Fee (₹)" required error={errs.monthlyFee}><TextInput type="number" min="0" value={form.monthlyFee} onChange={set('monthlyFee')} placeholder="e.g. 1200" error={errs.monthlyFee} /></FormField>
           <FormField label="Assigned Bus / Vehicle">

@@ -130,7 +130,14 @@ export default function FeesPage() {
     { label: 'Fee Month', key: 'feeMonth' },
     { label: 'Base Fee', key: 'baseFee', render: (r) => INR(r.baseFee) },
     { label: 'Paid', key: 'amountPaid', render: (r) => INR(r.amountPaid) },
-    { label: 'Pending', key: 'pendingAmount', render: (r) => INR(r.pendingAmount) },
+    { label: 'Pending', key: 'pendingAmount', render: (r) => {
+      const base = r.netFeeDue ?? r.baseFee ?? 0;
+      const paid = r.amountPaid ?? 0;
+      const diff = base - paid;
+      return diff < 0
+        ? <strong style={{ color: '#15803d' }}>Extra Paid: {INR(Math.abs(diff))}</strong>
+        : INR(r.pendingAmount ?? diff);
+    }},
     { label: 'Status', key: 'paymentStatus', render: (r) => statusBadge(r.paymentStatus) },
     { label: 'Mode', key: 'paymentMode' },
     { label: 'Date', key: 'paymentDate', render: (r) => r.paymentDate ? new Date(r.paymentDate).toLocaleDateString('en-IN') : '-' },
