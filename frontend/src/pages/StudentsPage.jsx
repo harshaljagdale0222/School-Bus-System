@@ -7,6 +7,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog';
 import { FormField, TextInput, SelectInput } from '../components/common/FormField';
 import { useToast } from '../context/ToastContext';
 import { studentsAPI, routesAPI, stopsAPI, vehiclesAPI } from '../services/api';
+import { exportToPDF } from '../utils/exportUtils';
 
 const EMPTY = {
   name: '', parentName: '', contactNumber: '', address: '',
@@ -132,7 +133,39 @@ function StudentsPage() {
       <PageHeader
         title="Student Management"
         subtitle={`${students.length} student records`}
-        actions={<button className="btn btn-primary" onClick={openAdd}><Plus size={16} /> Add Student</button>}
+        actions={
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                const cols = [
+                  { label: 'ID', key: 'id' },
+                  { label: 'Name', key: 'name' },
+                  { label: 'Class', key: 'class' },
+                  { label: 'Parent', key: 'parent' },
+                  { label: 'Contact', key: 'contact' },
+                  { label: 'Bus', key: 'bus' },
+                  { label: 'Monthly Fee', key: 'fee' },
+                  { label: 'Status', key: 'status' },
+                ];
+                const rows = students.map((s) => ({
+                  id: s.studentId || '-',
+                  name: s.name || '-',
+                  class: s.classGrade || '-',
+                  parent: s.parentName || '-',
+                  contact: s.contactNumber || '-',
+                  bus: s.vehicle?.vehicleNumber || vehicles.find((v) => v._id === s.vehicle)?.vehicleNumber || '-',
+                  fee: `Rs. ${s.monthlyFee ?? 0}`,
+                  status: s.status || '-',
+                }));
+                exportToPDF('Student Directory Report', cols, rows);
+              }}
+            >
+              Export PDF
+            </button>
+            <button className="btn btn-primary" onClick={openAdd}><Plus size={16} /> Add Student</button>
+          </div>
+        }
       />
 
       <DataTable
