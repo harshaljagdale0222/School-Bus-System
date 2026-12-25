@@ -107,7 +107,13 @@ function VehiclesPage() {
         footer={<><button className="btn btn-outline" onClick={() => setModalOpen(false)}>Cancel</button><button className="btn btn-primary" type="submit" form="vehicle-form" disabled={saving}>{saving ? 'Saving...' : editing ? 'Save Changes' : 'Add Vehicle'}</button></>}>
         <form id="vehicle-form" onSubmit={handleSave} className="form-grid">
           <FormField label="Registration Number" required error={errs.vehicleNumber}><TextInput value={form.vehicleNumber} onChange={set('vehicleNumber')} placeholder="e.g. MH12AB1234" error={errs.vehicleNumber} /></FormField>
-          <FormField label="Vehicle Type"><SelectInput value={form.vehicleType} onChange={set('vehicleType')} options={[{ value: 'Bus', label: 'School Bus' }, { value: 'Van', label: 'School Van' }]} /></FormField>
+          <FormField label="Vehicle Type"><SelectInput value={form.vehicleType} onChange={set('vehicleType')} options={[
+            { value: 'Bus', label: 'School Bus (40 Seater)' },
+            { value: 'Mini Bus', label: 'Mini Bus (20 Seater)' },
+            { value: 'Tempo Traveller', label: 'Tempo Traveller (17 Seater)' },
+            { value: 'Van', label: 'School Van (12 Seater)' },
+            { value: 'Magic', label: 'Magic (8 Seater)' },
+          ]} /></FormField>
           <FormField label="Seating Capacity" required error={errs.capacity}><TextInput type="number" min="1" value={form.capacity} onChange={set('capacity')} placeholder="e.g. 40" error={errs.capacity} /></FormField>
           <FormField label="Fuel Type"><SelectInput value={form.fuelType} onChange={set('fuelType')} options={[{ value: 'Diesel', label: 'Diesel' }, { value: 'CNG', label: 'CNG' }, { value: 'Petrol', label: 'Petrol' }]} /></FormField>
           <FormField label="Mileage (km per litre/kg)" required error={errs.mileage} hint="Actual average mileage of this vehicle"><TextInput type="number" min="0.1" step="0.1" value={form.mileage} onChange={set('mileage')} placeholder="e.g. 5.5" error={errs.mileage} /></FormField>
