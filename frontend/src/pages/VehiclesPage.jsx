@@ -46,7 +46,6 @@ function VehiclesPage() {
     const e = {};
     if (!form.vehicleNumber.trim()) e.vehicleNumber = 'Vehicle number required';
     if (!form.capacity || Number(form.capacity) < 1) e.capacity = 'Capacity required';
-    if (!form.mileage || Number(form.mileage) <= 0) e.mileage = 'Mileage required (km per litre/kg)';
     setErrs(e); return Object.keys(e).length === 0;
   };
 
@@ -108,15 +107,13 @@ function VehiclesPage() {
         <form id="vehicle-form" onSubmit={handleSave} className="form-grid">
           <FormField label="Registration Number" required error={errs.vehicleNumber}><TextInput value={form.vehicleNumber} onChange={set('vehicleNumber')} placeholder="e.g. MH12AB1234" error={errs.vehicleNumber} /></FormField>
           <FormField label="Vehicle Type"><SelectInput value={form.vehicleType} onChange={set('vehicleType')} options={[
-            { value: 'Bus', label: 'School Bus (40 Seater)' },
-            { value: 'Mini Bus', label: 'Mini Bus (20 Seater)' },
-            { value: 'Tempo Traveller', label: 'Tempo Traveller (17 Seater)' },
-            { value: 'Van', label: 'School Van (12 Seater)' },
-            { value: 'Magic', label: 'Magic (8 Seater)' },
+            { value: 'Bus', label: 'School Bus' },
+            { value: 'Mini Bus', label: 'Mini Bus' },
+            { value: 'Van', label: 'School Van' },
+            { value: 'Magic', label: 'Magic' },
           ]} /></FormField>
           <FormField label="Seating Capacity" required error={errs.capacity}><TextInput type="number" min="1" value={form.capacity} onChange={set('capacity')} placeholder="e.g. 40" error={errs.capacity} /></FormField>
           <FormField label="Fuel Type"><SelectInput value={form.fuelType} onChange={set('fuelType')} options={[{ value: 'Diesel', label: 'Diesel' }, { value: 'CNG', label: 'CNG' }, { value: 'Petrol', label: 'Petrol' }]} /></FormField>
-          <FormField label="Mileage (km per litre/kg)" required error={errs.mileage} hint="Actual average mileage of this vehicle"><TextInput type="number" min="0.1" step="0.1" value={form.mileage} onChange={set('mileage')} placeholder="e.g. 5.5" error={errs.mileage} /></FormField>
           <FormField label="Status"><SelectInput value={form.status} onChange={set('status')} options={[{ value: 'Active', label: 'Active' }, { value: 'Maintenance', label: 'Under Maintenance' }, { value: 'Inactive', label: 'Inactive' }]} /></FormField>
         </form>
       </Modal>
