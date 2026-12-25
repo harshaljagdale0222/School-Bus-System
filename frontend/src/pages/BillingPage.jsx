@@ -192,7 +192,7 @@ export default function BillingPage() {
       )}
 
       {/* Invoice Modal */}
-      <Modal open={showInvAdd} onClose={() => setShowInvAdd(false)} title="Create Invoice" size="lg">
+      <Modal isOpen={showInvAdd} onClose={() => setShowInvAdd(false)} title="Create Invoice" size="lg">
         <div className="row mb-3">
           <div className="col-md-4">
             <label className="form-label">Customer Name *</label>
@@ -251,7 +251,7 @@ export default function BillingPage() {
       </Modal>
 
       {/* Expense Modal */}
-      <Modal open={showExpAdd} onClose={() => setShowExpAdd(false)} title="Add Expense" size="md">
+      <Modal isOpen={showExpAdd} onClose={() => setShowExpAdd(false)} title="Add Expense" size="md">
         <div className="row">
           <div className="col-md-6 mb-3">
             <label className="form-label">Category</label>

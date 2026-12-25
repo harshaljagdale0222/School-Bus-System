@@ -146,7 +146,7 @@ export default function ComplaintsPage() {
         <DataTable columns={cols} data={complaints} rowKey="_id" pageSize={15} />}
 
       {/* Add Complaint Modal */}
-      <Modal open={showAdd} onClose={() => setShowAdd(false)} title="Register Complaint" size="md">
+      <Modal isOpen={showAdd} onClose={() => setShowAdd(false)} title="Register Complaint" size="md">
         <div className="row">
           <div className="col-md-6 mb-3">
             <label className="form-label">Parent Name *</label>
@@ -189,7 +189,7 @@ export default function ComplaintsPage() {
       </Modal>
 
       {/* Update Status Modal */}
-      <Modal open={!!showUpdate} onClose={() => setShowUpdate(null)} title={`Update — ${showUpdate?.complaintNumber || ''}`} size="sm">
+      <Modal isOpen={!!showUpdate} onClose={() => setShowUpdate(null)} title={`Update — ${showUpdate?.complaintNumber || ''}`} size="sm">
         <div className="mb-3">
           <label className="form-label">Status</label>
           <select className="form-control" value={updateForm.status} onChange={e => setUpdateForm({ ...updateForm, status: e.target.value })}>
