@@ -15,7 +15,8 @@ export default function SettingsPage() {
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [tab, setTab] = useState('school');
-  const [acct, setAcct] = useState({ currentPassword: '', newEmail: '', newPassword: '' });
+  const [emailForm, setEmailForm] = useState({ newEmail: '', currentPassword: '' });
+  const [passForm, setPassForm] = useState({ currentPassword: '', newPassword: '' });
   const [acctSaving, setAcctSaving] = useState(false);
 
   useEffect(() => {
@@ -161,49 +162,85 @@ export default function SettingsPage() {
         )}
 
         {tab === 'account' && (
-          <div>
-            <h6 style={{ color: '#0f294a', marginBottom: 16 }}>Change Login Email or Password</h6>
-            <div className="row">
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Current Email</label>
-                <input className="form-control" value={user?.email || ''} disabled />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
+            {/* Section 1: Update Email */}
+            <div>
+              <h6 style={{ color: '#0f294a', marginBottom: 14 }}>Update Login Email</h6>
+              <div className="row">
+                <div className="col-md-4 mb-3">
+                  <label className="form-label">Current Email</label>
+                  <input className="form-control" value={user?.email || ''} disabled />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label className="form-label">New Email *</label>
+                  <input type="email" className="form-control" placeholder="Enter new email" value={emailForm.newEmail} onChange={e => setEmailForm({ ...emailForm, newEmail: e.target.value })} />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label className="form-label">Current Password *</label>
+                  <input type="password" className="form-control" placeholder="Enter current password" value={emailForm.currentPassword} onChange={e => setEmailForm({ ...emailForm, currentPassword: e.target.value })} />
+                </div>
               </div>
-              <div className="col-md-6 mb-3">
-                <label className="form-label">New Email (optional)</label>
-                <input type="email" className="form-control" placeholder="Enter new email" value={acct.newEmail} onChange={e => setAcct({ ...acct, newEmail: e.target.value })} />
-              </div>
-              <div className="col-md-6 mb-3">
-                <label className="form-label">Current Password *</label>
-                <input type="password" className="form-control" placeholder="Required to save changes" value={acct.currentPassword} onChange={e => setAcct({ ...acct, currentPassword: e.target.value })} />
-              </div>
-              <div className="col-md-6 mb-3">
-                <label className="form-label">New Password (optional)</label>
-                <input type="password" className="form-control" placeholder="Min 6 characters" value={acct.newPassword} onChange={e => setAcct({ ...acct, newPassword: e.target.value })} />
-              </div>
-            </div>
-            <button
-              className="btn btn-primary"
-              disabled={acctSaving}
-              onClick={async () => {
-                if (!acct.currentPassword) return showToast('Enter current password', 'error');
-                if (!acct.newEmail && !acct.newPassword) return showToast('Enter new email or new password', 'error');
-                setAcctSaving(true);
-                try {
-                  const res = await authAPI.updateAccount(acct);
-                  if (res?.data?.user) {
-                    localStorage.setItem('sbms_user', JSON.stringify(res.data.user));
+              <button
+                className="btn btn-primary"
+                disabled={acctSaving}
+                onClick={async () => {
+                  if (!emailForm.newEmail.trim()) return showToast('Enter new email', 'error');
+                  if (!emailForm.currentPassword) return showToast('Current password is required', 'error');
+                  setAcctSaving(true);
+                  try {
+                    const res = await authAPI.updateAccount(emailForm);
+                    if (res?.data?.user) {
+                      localStorage.setItem('sbms_user', JSON.stringify(res.data.user));
+                    }
+                    showToast('Email updated! Please refresh or log in again.', 'success');
+                    setEmailForm({ newEmail: '', currentPassword: '' });
+                  } catch (e) {
+                    showToast(e.message || 'Error updating email', 'error');
+                  } finally {
+                    setAcctSaving(false);
                   }
-                  showToast('Account updated! Please refresh or log in again.', 'success');
-                  setAcct({ currentPassword: '', newEmail: '', newPassword: '' });
-                } catch (e) {
-                  showToast(e.message || 'Error updating account', 'error');
-                } finally {
-                  setAcctSaving(false);
-                }
-              }}
-            >
-              {acctSaving ? 'Updating…' : 'Update Email / Password'}
-            </button>
+                }}
+              >
+                {acctSaving ? 'Updating…' : 'Update Email'}
+              </button>
+            </div>
+
+            <hr style={{ margin: 0, borderColor: '#e5e7eb' }} />
+
+            {/* Section 2: Change Password */}
+            <div>
+              <h6 style={{ color: '#0f294a', marginBottom: 14 }}>Change Password</h6>
+              <div className="row">
+                <div className="col-md-6 mb-3">
+                  <label className="form-label">Current Password *</label>
+                  <input type="password" className="form-control" placeholder="Enter current password" value={passForm.currentPassword} onChange={e => setPassForm({ ...passForm, currentPassword: e.target.value })} />
+                </div>
+                <div className="col-md-6 mb-3">
+                  <label className="form-label">New Password *</label>
+                  <input type="password" className="form-control" placeholder="Min 6 characters" value={passForm.newPassword} onChange={e => setPassForm({ ...passForm, newPassword: e.target.value })} />
+                </div>
+              </div>
+              <button
+                className="btn btn-primary"
+                disabled={acctSaving}
+                onClick={async () => {
+                  if (!passForm.currentPassword) return showToast('Current password is required', 'error');
+                  if (!passForm.newPassword || passForm.newPassword.length < 6) return showToast('New password must be at least 6 characters', 'error');
+                  setAcctSaving(true);
+                  try {
+                    await authAPI.updateAccount(passForm);
+                    showToast('Password updated successfully!', 'success');
+                    setPassForm({ currentPassword: '', newPassword: '' });
+                  } catch (e) {
+                    showToast(e.message || 'Error updating password', 'error');
+                  } finally {
+                    setAcctSaving(false);
+                  }
+                }}
+              >
+                {acctSaving ? 'Updating…' : 'Change Password'}
+              </button>
+            </div>
           </div>
         )}
 
