@@ -202,11 +202,12 @@ export default function FeesPage() {
           const exportRows = fees.map((f) => {
             const base = f.netFeeDue ?? f.baseFee ?? 0;
             const paid = f.amountPaid ?? 0;
-            const pending = f.pendingAmount ?? Math.max(0, base - paid);
-            const status = f.paymentStatus || (pending <= 0 ? 'Paid' : paid > 0 ? 'Partial' : 'Unpaid');
+            const diff = base - paid;
+            const pending = diff < 0 ? `Extra Paid: ${Math.abs(diff)}` : (f.pendingAmount ?? diff);
+            const status = f.paymentStatus || (diff <= 0 ? 'Paid' : paid > 0 ? 'Partial' : 'Unpaid');
             return {
               Student: f.student?.name || '-',
-              Class: f.student?.class || '-',
+              Class: f.student?.class || f.student?.classGrade || '-',
               'Fee Month': f.feeMonth || '-',
               'Base Fee': f.baseFee ?? 0,
               Paid: paid,
@@ -222,11 +223,12 @@ export default function FeesPage() {
           const exportRows = fees.map((f) => {
             const base = f.netFeeDue ?? f.baseFee ?? 0;
             const paid = f.amountPaid ?? 0;
-            const pending = f.pendingAmount ?? Math.max(0, base - paid);
-            const status = f.paymentStatus || (pending <= 0 ? 'Paid' : paid > 0 ? 'Partial' : 'Unpaid');
+            const diff = base - paid;
+            const pending = diff < 0 ? `Extra Paid: ${Math.abs(diff)}` : (f.pendingAmount ?? diff);
+            const status = f.paymentStatus || (diff <= 0 ? 'Paid' : paid > 0 ? 'Partial' : 'Unpaid');
             return {
               Student: f.student?.name || '-',
-              Class: f.student?.class || '-',
+              Class: f.student?.class || f.student?.classGrade || '-',
               'Fee Month': f.feeMonth || '-',
               'Base Fee': f.baseFee ?? 0,
               Paid: paid,

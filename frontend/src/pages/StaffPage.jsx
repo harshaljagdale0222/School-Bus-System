@@ -106,7 +106,10 @@ function StaffPage() {
                   vehicle: s.assignedVehicle?.vehicleNumber || '-',
                   salary: `Rs. ${s.monthlySalary || 0}`,
                   advance: `Rs. ${s.advanceTaken || 0}`,
-                  remaining: `Rs. ${Math.max(0, (s.monthlySalary || 0) - (s.advanceTaken || 0))}`,
+                  remaining: (() => {
+                    const diff = (s.monthlySalary || 0) - (s.advanceTaken || 0);
+                    return diff < 0 ? `Extra Taken: Rs. ${Math.abs(diff)}` : `Rs. ${diff}`;
+                  })(),
                 }));
                 exportToPDF('Driver & Staff Salary Report', pdfCols, pdfRows);
               }}
@@ -124,7 +127,10 @@ function StaffPage() {
                   Vehicle: s.assignedVehicle?.vehicleNumber || '-',
                   'Monthly Salary': s.monthlySalary || 0,
                   'Total Advance': s.advanceTaken || 0,
-                  'Remaining Salary': Math.max(0, (s.monthlySalary || 0) - (s.advanceTaken || 0)),
+                  'Remaining Salary': (() => {
+                    const diff = (s.monthlySalary || 0) - (s.advanceTaken || 0);
+                    return diff < 0 ? `Extra Taken: ${Math.abs(diff)}` : diff;
+                  })(),
                   'Advance Ledger': (s.advanceHistory || []).map((h) => `${h.date}: ₹${h.amount} (${h.mode || 'Cash'})`).join(' | ') || '-',
                 }));
                 exportToExcel('staff_salary_ledger', rows);
