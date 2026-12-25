@@ -8,7 +8,8 @@ import { LoadingState, ErrorState } from '../components/common/StateFeedback';
 const paymentModes = ['Cash', 'UPI', 'Bank Transfer', 'Cheque'];
 
 export default function SettingsPage() {
-  const { addToast: showToast } = useToast();
+  const { toast } = useToast();
+  const showToast = (msg, type = 'info') => (type === 'error' ? toast.error(msg) : toast.success(msg));
   const { user } = useAuth();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
