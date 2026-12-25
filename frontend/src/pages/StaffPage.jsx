@@ -22,6 +22,8 @@ function StaffPage() {
   const [delTarget, setDelTarget] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [advStaff, setAdvStaff] = useState(null);
+  const [advForm, setAdvForm] = useState({ amount: '', date: new Date().toISOString().slice(0, 10) });
 
   const fetchAll = useCallback(async () => {
     setLoading(true); setError('');
@@ -69,7 +71,7 @@ function StaffPage() {
     { header: 'Remaining', render: (r) => <strong style={{ color: '#15803d' }}>₹{Math.max(0, (r.monthlySalary || 0) - (r.advanceTaken || 0)).toLocaleString('en-IN')}</strong>, key: 'rem' },
     { header: 'Pay Type', accessor: 'payType' },
     { header: 'Status', render: (r) => <span className={`badge ${r.status === 'Active' ? 'badge-success' : 'badge-navy'}`}>{r.status}</span>, key: 'status' },
-    { header: 'Actions', key: 'actions', searchable: false, render: (r) => <div style={{ display: 'flex', gap: 6 }}><button className="btn btn-outline btn-sm" onClick={() => openEdit(r)}><Pencil size={13} /></button><button className="btn btn-danger btn-sm" onClick={() => { setDelTarget(r); setConfirmOpen(true); }}><Trash2 size={13} /></button></div> },
+    { header: 'Actions', key: 'actions', searchable: false, render: (r) => <div style={{ display: 'flex', gap: 6 }}><button className="btn btn-sm" style={{ background: '#16a34a', color: '#fff', border: 'none' }} onClick={() => { setAdvStaff(r); setAdvForm({ amount: '', date: new Date().toISOString().slice(0, 10) }); }}>+ Advance</button><button className="btn btn-outline btn-sm" onClick={() => openEdit(r)}><Pencil size={13} /></button><button className="btn btn-danger btn-sm" onClick={() => { setDelTarget(r); setConfirmOpen(true); }}><Trash2 size={13} /></button></div> },
   ];
 
   return (
@@ -94,6 +96,87 @@ function StaffPage() {
           <FormField label="Address" full><TextInput value={form.address} onChange={set('address')} placeholder="Residential address" /></FormField>
           <FormField label="Status"><SelectInput value={form.status} onChange={set('status')} options={[{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }]} /></FormField>
         </form>
+      </Modal>
+      <Modal isOpen={!!advStaff} onClose={() => setAdvStaff(null)} title={`Daily Advance — ${advStaff?.name || ''}`} size="md">
+        <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+          <div style={{ flex: 1, minWidth: 130 }}>
+            <label className="form-label">Amount (₹) *</label>
+            <input type="number" className="form-control" placeholder="e.g. 500" value={advForm.amount} onChange={e => setAdvForm({ ...advForm, amount: e.target.value })} />
+          </div>
+          <div style={{ flex: 1, minWidth: 140 }}>
+            <label className="form-label">Date *</label>
+            <input type="date" className="form-control" value={advForm.date} onChange={e => setAdvForm({ ...advForm, date: e.target.value })} />
+          </div>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={saving}
+            onClick={async () => {
+              const amt = Number(advForm.amount);
+              if (!amt || amt <= 0) return toast.error('Enter valid advance amount');
+              if (!advForm.date) return toast.error('Select date');
+              setSaving(true);
+              try {
+                const nextHist = [...(advStaff.advanceHistory || []), { amount: amt, date: advForm.date }];
+                const totalAdv = nextHist.reduce((s, x) => s + Number(x.amount || 0), 0);
+                const res = await staffAPI.update(advStaff._id, {
+                  advanceHistory: nextHist,
+                  advanceTaken: totalAdv,
+                  advanceDate: advForm.date,
+                });
+                toast.success(`Added ₹${amt} advance`);
+                setAdvStaff(res.data || { ...advStaff, advanceHistory: nextHist, advanceTaken: totalAdv, advanceDate: advForm.date });
+                setAdvForm({ amount: '', date: new Date().toISOString().slice(0, 10) });
+                fetchAll();
+              } catch (err) {
+                toast.error(err.message);
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            {saving ? 'Saving...' : '+ Add'}
+          </button>
+        </div>
+
+        <div style={{ background: '#f8fafc', padding: 12, borderRadius: 8, marginBottom: 12, display: 'flex', justifyContent: 'space-between', fontSize: '0.9rem' }}>
+          <span>Total Advance: <strong>₹{(advStaff?.advanceTaken || 0).toLocaleString('en-IN')}</strong></span>
+          <span>Remaining Salary: <strong style={{ color: '#15803d' }}>₹{Math.max(0, (advStaff?.monthlySalary || 0) - (advStaff?.advanceTaken || 0)).toLocaleString('en-IN')}</strong></span>
+        </div>
+
+        {(advStaff?.advanceHistory || []).length === 0 ? (
+          <p style={{ color: '#64748b', fontSize: '0.85rem', textAlign: 'center', margin: '12px 0' }}>No daily advance entries yet.</p>
+        ) : (
+          <table className="table table-sm table-bordered">
+            <thead><tr><th>Date</th><th>Amount</th><th></th></tr></thead>
+            <tbody>
+              {(advStaff?.advanceHistory || []).map((entry, idx) => (
+                <tr key={idx}>
+                  <td>{entry.date}</td>
+                  <td>₹{Number(entry.amount || 0).toLocaleString('en-IN')}</td>
+                  <td style={{ width: 40, textAlign: 'center' }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-danger"
+                      onClick={async () => {
+                        const nextHist = (advStaff.advanceHistory || []).filter((_, i) => i !== idx);
+                        const totalAdv = nextHist.reduce((s, x) => s + Number(x.amount || 0), 0);
+                        const lastDate = nextHist.length ? nextHist[nextHist.length - 1].date : '';
+                        const res = await staffAPI.update(advStaff._id, {
+                          advanceHistory: nextHist,
+                          advanceTaken: totalAdv,
+                          advanceDate: lastDate,
+                        });
+                        setAdvStaff(res.data || { ...advStaff, advanceHistory: nextHist, advanceTaken: totalAdv, advanceDate: lastDate });
+                        fetchAll();
+                      }}
+                    >✕</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </Modal>
       <ConfirmDialog isOpen={confirmOpen} onClose={() => setConfirmOpen(false)} onConfirm={handleDelete} title="Delete Staff" message={`Delete staff member "${delTarget?.name}"?`} />
     </>

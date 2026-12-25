@@ -58,6 +58,12 @@ const staffSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    advanceHistory: [
+      {
+        amount: { type: Number, required: true, min: 0 },
+        date: { type: String, required: true },
+      },
+    ],
     dailyWage: {
       type: Number,
       min: 0,
