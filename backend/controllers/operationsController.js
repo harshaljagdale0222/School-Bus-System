@@ -24,7 +24,7 @@ export const getFeePayments = async (req, res, next) => {
     const payments = await FeePayment.find(filter)
       .populate({
         path: 'student',
-        select: 'studentId name parentName contactNumber monthlyFee isSecondChild route',
+        select: 'studentId name classGrade parentName contactNumber monthlyFee isSecondChild route',
         populate: { path: 'route', select: 'routeName' },
       })
       .sort({ paymentDate: -1, createdAt: -1 })

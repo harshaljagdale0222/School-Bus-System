@@ -127,7 +127,7 @@ export default function FeesPage() {
   const cols = [
     { header: 'Student', key: 'student', render: (r) => r.student?.name || '-' },
     { header: 'Class', key: 'class', render: (r) => r.student?.class || r.student?.classGrade || '-' },
-    { header: 'Fee Month', key: 'feeMonth' },
+    { header: 'Fee Month', key: 'feeMonth', accessor: 'feeMonth' },
     { header: 'Base Fee', key: 'baseFee', render: (r) => INR(r.baseFee) },
     { header: 'Paid', key: 'amountPaid', render: (r) => INR(r.amountPaid) },
     { header: 'Pending', key: 'pendingAmount', render: (r) => {
@@ -145,7 +145,7 @@ export default function FeesPage() {
       const st = r.paymentStatus || (pending <= 0 ? 'Paid' : paid > 0 ? 'Partial' : 'Unpaid');
       return statusBadge(st);
     }},
-    { header: 'Mode', key: 'paymentMode' },
+    { header: 'Mode', key: 'paymentMode', accessor: 'paymentMode' },
     { header: 'Date', key: 'paymentDate', render: (r) => r.paymentDate ? new Date(r.paymentDate).toLocaleDateString('en-IN') : '-' },
     { header: 'Actions', key: '_id', render: (r) => (
       <div style={{ display: 'flex', gap: 6 }}>
