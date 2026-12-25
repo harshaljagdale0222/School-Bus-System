@@ -88,7 +88,7 @@ function FuelMaintenancePage() {
     { header: 'Cost', render: (r) => `₹${r.cost?.toLocaleString('en-IN')}`, key: 'c' },
     { header: 'Next Service', render: (r) => r.nextServiceDate ? new Date(r.nextServiceDate).toLocaleDateString('en-IN') : '-', key: 'ns' },
     { header: 'Vendor', accessor: 'vendor' },
-    { header: 'Actions', key: 'actions', searchable: false, render: (r) => <button className="btn btn-danger btn-sm" onClick={() => { setDelTarget({ type: 'maint', id: r._id }); setConfirmOpen(true); }}><Trash2 size={13} /></button> },
+    { header: 'Actions', key: 'actions', searchable: false, render: (r) => <div style={{ display: 'flex', gap: 6 }}>{r.billDocument && <a href={r.billDocument} download={r.billFileName || 'bill'} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm">View Bill</a>}<button className="btn btn-danger btn-sm" onClick={() => { setDelTarget({ type: 'maint', id: r._id }); setConfirmOpen(true); }}><Trash2 size={13} /></button></div> },
   ];
 
   return (
@@ -125,6 +125,25 @@ function FuelMaintenancePage() {
           <FormField label="Next Service Date"><TextInput type="date" value={maintForm.nextServiceDate} onChange={setM('nextServiceDate')} /></FormField>
           <FormField label="Vendor / Garage"><TextInput value={maintForm.vendor} onChange={setM('vendor')} placeholder="e.g. City Motors" /></FormField>
           <FormField label="Description" full><TextAreaInput value={maintForm.description} onChange={setM('description')} rows={2} placeholder="Details of work done..." /></FormField>
+          <FormField label="Bill / Document (Optional)" full>
+            <input
+              type="file"
+              accept="image/*,.pdf"
+              className="form-control"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return setMaintForm((p) => ({ ...p, billDocument: '', billFileName: '' }));
+                if (file.size > 2 * 1024 * 1024) {
+                  toast.error('File size must be under 2 MB');
+                  e.target.value = '';
+                  return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => setMaintForm((p) => ({ ...p, billDocument: reader.result, billFileName: file.name }));
+                reader.readAsDataURL(file);
+              }}
+            />
+          </FormField>
         </form>
       </Modal>
       <ConfirmDialog isOpen={confirmOpen} onClose={() => setConfirmOpen(false)} onConfirm={handleDelete} title="Delete Log Entry" message="Delete this log entry? This cannot be undone." />

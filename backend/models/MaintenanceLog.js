@@ -36,6 +36,14 @@ const maintenanceLogSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    billDocument: {
+      type: String,
+      default: '',
+    },
+    billFileName: {
+      type: String,
+      default: '',
+    },
     isSampleData: {
       type: Boolean,
       default: false,
