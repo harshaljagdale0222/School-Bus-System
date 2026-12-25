@@ -15,7 +15,7 @@ const TRANSLATIONS = {
     language: 'Language',
   },
   mr: {
-    appTitle: 'स्कूल बस आणि व्हॅन व्यवस्थापन प्रणाली',
+    appTitle: 'साईराज टूर्स अँड ट्रॅव्हल्स',
     appSubtitle: 'वाहन आणि शुल्क व्यवस्थापन',
     systemHealthTitle: 'सिस्टम हेल्थ आणि निदान',
     systemHealthSubtitle: 'लाइव्ह Express API आणि MongoDB कनेक्शन तपासणी',
