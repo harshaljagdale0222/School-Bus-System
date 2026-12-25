@@ -97,11 +97,15 @@ export default function FeesPage() {
 
   const summary = { total: 0, collected: 0, pending: 0, partial: 0, paid: 0, unpaid: 0 };
   fees.forEach(f => {
+    const base = f.netFeeDue ?? f.baseFee ?? 0;
+    const paidAmt = f.amountPaid || 0;
+    const pendAmt = Math.max(0, f.pendingAmount ?? (base - paidAmt));
+    const status = f.paymentStatus || (pendAmt <= 0 ? 'Paid' : paidAmt > 0 ? 'Partial' : 'Unpaid');
     summary.total++;
-    summary.collected += f.amountPaid || 0;
-    summary.pending += f.pendingAmount || 0;
-    if (f.paymentStatus === 'Paid') summary.paid++;
-    else if (f.paymentStatus === 'Partial') summary.partial++;
+    summary.collected += paidAmt;
+    summary.pending += pendAmt;
+    if (status === 'Paid') summary.paid++;
+    else if (status === 'Partial') summary.partial++;
     else summary.unpaid++;
   });
 
