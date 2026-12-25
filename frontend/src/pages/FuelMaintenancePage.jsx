@@ -122,9 +122,7 @@ function FuelMaintenancePage() {
           <FormField label="Vehicle" required><SelectInput value={maintForm.vehicle} onChange={setM('vehicle')} placeholder="-- Select Vehicle --" options={vehicles.map((v) => ({ value: v._id, label: `${v.vehicleNumber} (${v.vehicleType})` }))} /></FormField>
           <FormField label="Service Type" required><TextInput value={maintForm.serviceType} onChange={setM('serviceType')} placeholder="e.g. Oil Change, Tyre Replacement" /></FormField>
           <FormField label="Cost (₹)" required><TextInput type="number" min="0" value={maintForm.cost} onChange={setM('cost')} /></FormField>
-          <FormField label="Next Service Date"><TextInput type="date" value={maintForm.nextServiceDate} onChange={setM('nextServiceDate')} /></FormField>
           <FormField label="Vendor / Garage"><TextInput value={maintForm.vendor} onChange={setM('vendor')} placeholder="e.g. City Motors" /></FormField>
-          <FormField label="Description" full><TextAreaInput value={maintForm.description} onChange={setM('description')} rows={2} placeholder="Details of work done..." /></FormField>
           <FormField label="Bill / Document (Optional)" full>
             <input
               type="file"
