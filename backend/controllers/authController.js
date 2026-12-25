@@ -132,7 +132,7 @@ export const getMe = async (req, res) => {
  */
 export const updateAccount = async (req, res, next) => {
   try {
-    const { currentPassword, newEmail, newPassword } = req.body;
+    const { currentPassword, newEmail, newPassword, newSchoolName } = req.body;
     if (!currentPassword) {
       return sendError(res, 400, 'Current password is required.');
     }
@@ -160,6 +160,10 @@ export const updateAccount = async (req, res, next) => {
         return sendError(res, 400, 'New password must be at least 6 characters.');
       }
       user.passwordHash = await bcrypt.hash(newPassword, 10);
+    }
+
+    if (newSchoolName && String(newSchoolName).trim()) {
+      user.schoolName = String(newSchoolName).trim();
     }
 
     await user.save();

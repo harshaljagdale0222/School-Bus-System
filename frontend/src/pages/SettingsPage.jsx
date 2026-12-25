@@ -17,6 +17,7 @@ export default function SettingsPage() {
   const [tab, setTab] = useState('school');
   const [emailForm, setEmailForm] = useState({ newEmail: '', currentPassword: '' });
   const [passForm, setPassForm] = useState({ currentPassword: '', newPassword: '' });
+  const [nameForm, setNameForm] = useState({ newSchoolName: '', currentPassword: '' });
   const [acctSaving, setAcctSaving] = useState(false);
 
   useEffect(() => {
@@ -239,6 +240,50 @@ export default function SettingsPage() {
                 }}
               >
                 {acctSaving ? 'Updating…' : 'Change Password'}
+              </button>
+            </div>
+
+            <hr style={{ margin: 0, borderColor: '#e5e7eb' }} />
+
+            {/* Section 3: Update Transport / School Name */}
+            <div>
+              <h6 style={{ color: '#0f294a', marginBottom: 14 }}>Update Transport / School Name</h6>
+              <div className="row">
+                <div className="col-md-4 mb-3">
+                  <label className="form-label">Current Name</label>
+                  <input className="form-control" value={user?.schoolName || ''} disabled />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label className="form-label">New Transport / School Name *</label>
+                  <input className="form-control" placeholder="e.g. Sairaj Tours and Travels" value={nameForm.newSchoolName} onChange={e => setNameForm({ ...nameForm, newSchoolName: e.target.value })} />
+                </div>
+                <div className="col-md-4 mb-3">
+                  <label className="form-label">Current Password *</label>
+                  <input type="password" className="form-control" placeholder="Enter current password" value={nameForm.currentPassword} onChange={e => setNameForm({ ...nameForm, currentPassword: e.target.value })} />
+                </div>
+              </div>
+              <button
+                className="btn btn-primary"
+                disabled={acctSaving}
+                onClick={async () => {
+                  if (!nameForm.newSchoolName.trim()) return showToast('Enter new transport / school name', 'error');
+                  if (!nameForm.currentPassword) return showToast('Current password is required', 'error');
+                  setAcctSaving(true);
+                  try {
+                    const res = await authAPI.updateAccount(nameForm);
+                    if (res?.data?.user) {
+                      localStorage.setItem('sbms_user', JSON.stringify(res.data.user));
+                    }
+                    showToast('Name updated! Please refresh to see changes.', 'success');
+                    setNameForm({ newSchoolName: '', currentPassword: '' });
+                  } catch (e) {
+                    showToast(e.message || 'Error updating name', 'error');
+                  } finally {
+                    setAcctSaving(false);
+                  }
+                }}
+              >
+                {acctSaving ? 'Updating…' : 'Update Name'}
               </button>
             </div>
           </div>
