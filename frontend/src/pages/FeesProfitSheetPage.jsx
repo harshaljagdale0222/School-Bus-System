@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import PageHeader from '../components/common/PageHeader';
+import { feesAPI, fuelAPI, maintenanceAPI, staffAPI } from '../services/api';
+import { exportToPDF, exportToExcel } from '../utils/exportUtils';
 import {
   calcFeeByDistanceSlab,
   calcStudentFeeChart,
@@ -13,6 +15,46 @@ import {
 const INR = (v) => '₹' + Number(v || 0).toLocaleString('en-IN');
 
 export default function FeesProfitSheetPage() {
+  const [liveMonth, setLiveMonth] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+  const [live, setLive] = useState({ collection: 0, fuel: 0, maintenance: 0, staff: 0, loading: true });
+
+  useEffect(() => {
+    let mounted = true;
+    setLive((p) => ({ ...p, loading: true }));
+    Promise.all([
+      feesAPI.getAll({ feeMonth: liveMonth }).catch(() => ({ data: [] })),
+      fuelAPI.getAll().catch(() => ({ data: [] })),
+      maintenanceAPI.getAll().catch(() => ({ data: [] })),
+      staffAPI.getAll().catch(() => ({ data: [] })),
+    ]).then(([fRes, flRes, mRes, stRes]) => {
+      if (!mounted) return;
+      const fees = Array.isArray(fRes.data) ? fRes.data : fRes.data?.payments || fRes.data?.data || [];
+      const fuels = Array.isArray(flRes.data) ? flRes.data : flRes.data?.data || [];
+      const maints = Array.isArray(mRes.data) ? mRes.data : mRes.data?.data || [];
+      const staffs = Array.isArray(stRes.data) ? stRes.data : stRes.data?.data || [];
+
+      const collection = fees.reduce((s, f) => s + Number(f.amountPaid || 0), 0);
+      const fuel = fuels
+        .filter((x) => !x.date || String(x.date).slice(0, 7) === liveMonth)
+        .reduce((s, x) => s + Number(x.totalAmount || 0), 0);
+      const maintenance = maints
+        .filter((x) => !x.serviceDate || String(x.serviceDate).slice(0, 7) === liveMonth)
+        .reduce((s, x) => s + Number(x.cost || 0), 0);
+      const staff = staffs
+        .filter((x) => x.status === 'Active')
+        .reduce((s, x) => s + Number(x.monthlySalary || 0), 0);
+
+      setLive({ collection, fuel, maintenance, staff, loading: false });
+    });
+    return () => { mounted = false; };
+  }, [liveMonth]);
+
+  const totalExpense = live.fuel + live.maintenance + live.staff;
+  const netProfit = live.collection - totalExpense;
+
   // Tool 09 & Distance Slabs
   const [costChildMonth, setCostChildMonth] = useState(0);
   const [marginPct, setMarginPct] = useState(0);
@@ -82,6 +124,84 @@ export default function FeesProfitSheetPage() {
         subtitle="PDF Toolkit: Tools 9 to 15 — Fee per child by distance slab, fee chart, break-even children, route profit, quotes & monthly profit"
         icon="💰"
       />
+
+      {/* Live Monthly Profit & Loss Summary */}
+      <div className="card mb-4" style={{ borderTop: '4px solid #0f294a', marginBottom: 24 }}>
+        <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <div>
+            <div className="card-title">Live Monthly Profit &amp; Loss ({liveMonth})</div>
+            <div className="card-subtitle">Real-time collection, fuel, service &amp; driver salary summary</div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <input type="month" className="form-control" style={{ width: 165 }} value={liveMonth} onChange={(e) => setLiveMonth(e.target.value)} />
+            <button
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                const cols = [
+                  { label: 'Category', key: 'category' },
+                  { label: 'Type', key: 'type' },
+                  { label: 'Amount', key: 'amount' },
+                ];
+                const rows = [
+                  { category: 'Total Fee Collection', type: 'Income', amount: `Rs. ${live.collection}` },
+                  { category: 'Diesel / Fuel Cost', type: 'Expense', amount: `Rs. ${live.fuel}` },
+                  { category: 'Service / Maintenance Cost', type: 'Expense', amount: `Rs. ${live.maintenance}` },
+                  { category: 'Driver & Staff Salary', type: 'Expense', amount: `Rs. ${live.staff}` },
+                  { category: 'Total Expense', type: 'Total Expense', amount: `Rs. ${totalExpense}` },
+                  { category: netProfit >= 0 ? 'Net Profit' : 'Net Loss', type: 'Summary', amount: `Rs. ${Math.abs(netProfit)}` },
+                ];
+                exportToPDF(`Profit & Loss Report (${liveMonth})`, cols, rows);
+              }}
+            >
+              Export PDF
+            </button>
+            <button
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                const rows = [
+                  { Month: liveMonth, Category: 'Total Fee Collection', Type: 'Income', Amount: live.collection },
+                  { Month: liveMonth, Category: 'Diesel / Fuel Cost', Type: 'Expense', Amount: live.fuel },
+                  { Month: liveMonth, Category: 'Service / Maintenance Cost', Type: 'Expense', Amount: live.maintenance },
+                  { Month: liveMonth, Category: 'Driver & Staff Salary', Type: 'Expense', Amount: live.staff },
+                  { Month: liveMonth, Category: 'Total Expense', Type: 'Total Expense', Amount: totalExpense },
+                  { Month: liveMonth, Category: netProfit >= 0 ? 'Net Profit' : 'Net Loss', Type: 'Summary', Amount: Math.abs(netProfit) },
+                ];
+                exportToExcel(`profit_loss_${liveMonth}`, rows);
+              }}
+            >
+              Export Excel
+            </button>
+          </div>
+        </div>
+        <div className="card-body">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+            <div style={{ background: '#f0fdf4', padding: 14, borderRadius: 10, borderLeft: '4px solid #15803d' }}>
+              <div style={{ fontSize: 12, color: '#64748b' }}>Total Fee Collection</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: '#15803d' }}>{INR(live.collection)}</div>
+            </div>
+            <div style={{ background: '#fef2f2', padding: 14, borderRadius: 10, borderLeft: '4px solid #dc2626' }}>
+              <div style={{ fontSize: 12, color: '#64748b' }}>Diesel / Fuel Cost</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: '#dc2626' }}>{INR(live.fuel)}</div>
+            </div>
+            <div style={{ background: '#fef2f2', padding: 14, borderRadius: 10, borderLeft: '4px solid #dc2626' }}>
+              <div style={{ fontSize: 12, color: '#64748b' }}>Service / Maintenance</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: '#dc2626' }}>{INR(live.maintenance)}</div>
+            </div>
+            <div style={{ background: '#fef2f2', padding: 14, borderRadius: 10, borderLeft: '4px solid #dc2626' }}>
+              <div style={{ fontSize: 12, color: '#64748b' }}>Driver / Staff Salary</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: '#dc2626' }}>{INR(live.staff)}</div>
+            </div>
+            <div style={{ background: '#fff7ed', padding: 14, borderRadius: 10, borderLeft: '4px solid #ea580c' }}>
+              <div style={{ fontSize: 12, color: '#64748b' }}>Total Expense</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: '#ea580c' }}>{INR(totalExpense)}</div>
+            </div>
+            <div style={{ background: netProfit >= 0 ? '#ecfdf5' : '#fef2f2', padding: 14, borderRadius: 10, borderLeft: `4px solid ${netProfit >= 0 ? '#059669' : '#dc2626'}` }}>
+              <div style={{ fontSize: 12, color: '#64748b' }}>{netProfit >= 0 ? 'Net Profit' : 'Net Loss'}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: netProfit >= 0 ? '#059669' : '#dc2626' }}>{INR(Math.abs(netProfit))}</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
         {/* Tool 09 */}
