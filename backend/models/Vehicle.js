@@ -33,8 +33,8 @@ const vehicleSchema = new mongoose.Schema(
     },
     mileage: {
       type: Number,
-      required: [true, 'Mileage (km per litre/kg) is required'],
-      min: [0.1, 'Mileage must be greater than zero'],
+      default: 0,
+      min: 0,
     },
     emiPerMonth: {
       type: Number,
