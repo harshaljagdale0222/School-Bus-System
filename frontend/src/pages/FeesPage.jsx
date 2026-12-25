@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { feesAPI, studentsAPI, settingsAPI } from '../services/api';
+import { feesAPI, studentsAPI, settingsAPI, vehiclesAPI } from '../services/api';
 import PageHeader from '../components/common/PageHeader';
 import DataTable from '../components/common/DataTable';
 import Modal from '../components/common/Modal';
@@ -23,6 +23,8 @@ export default function FeesPage() {
   const { user } = useAuth();
   const [fees, setFees] = useState([]);
   const [students, setStudents] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
+  const [selectedVehicle, setSelectedVehicle] = useState('');
   const [settings, setSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -40,14 +42,16 @@ export default function FeesPage() {
   const load = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      const [fRes, sRes, stRes] = await Promise.all([
+      const [fRes, sRes, stRes, vRes] = await Promise.all([
         feesAPI.getAll({ feeMonth }),
         studentsAPI.getAll(),
         settingsAPI.get(),
+        vehiclesAPI.getAll(),
       ]);
       setFees(Array.isArray(fRes.data) ? fRes.data : fRes.data?.payments || fRes.data?.data || []);
       setStudents(Array.isArray(sRes.data) ? sRes.data : sRes.data?.data || []);
       setSettings(stRes.data?.data || stRes.data || {});
+      setVehicles(Array.isArray(vRes.data) ? vRes.data : vRes.data?.data || []);
     } catch (e) { setError(e.message); }
     finally { setLoading(false); }
   }, [feeMonth]);
@@ -232,10 +236,19 @@ export default function FeesPage() {
         <div className="row">
           <div className="col-md-6">
             <div className="form-group mb-3">
+              <label className="form-label">Filter by Bus / Vehicle</label>
+              <select className="form-control" value={selectedVehicle} onChange={e => { setSelectedVehicle(e.target.value); setForm({ ...form, studentId: '' }); }}>
+                <option value="">— All Buses / Vehicles —</option>
+                {vehicles.map(v => <option key={v._id} value={v._id}>{v.vehicleNumber} ({v.vehicleType})</option>)}
+              </select>
+            </div>
+            <div className="form-group mb-3">
               <label className="form-label">Student *</label>
               <select className="form-control" value={form.studentId} onChange={e => setForm({ ...form, studentId: e.target.value })}>
                 <option value="">— Select Student —</option>
-                {students.map(s => <option key={s._id} value={s._id}>{s.studentId} — {s.name}</option>)}
+                {students
+                  .filter(s => !selectedVehicle || (s.vehicle?._id || s.vehicle) === selectedVehicle)
+                  .map(s => <option key={s._id} value={s._id}>{s.studentId} — {s.name}</option>)}
               </select>
             </div>
             <div className="form-group mb-3">

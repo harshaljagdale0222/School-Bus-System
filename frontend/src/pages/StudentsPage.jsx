@@ -6,7 +6,7 @@ import Modal from '../components/common/Modal';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import { FormField, TextInput, SelectInput } from '../components/common/FormField';
 import { useToast } from '../context/ToastContext';
-import { studentsAPI, routesAPI, stopsAPI } from '../services/api';
+import { studentsAPI, routesAPI, stopsAPI, vehiclesAPI } from '../services/api';
 
 const EMPTY = {
   name: '', parentName: '', contactNumber: '', address: '',
@@ -19,6 +19,7 @@ function StudentsPage() {
   const [students, setStudents] = useState([]);
   const [routes, setRoutes] = useState([]);
   const [stops, setStops] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -34,14 +35,16 @@ function StudentsPage() {
   const fetchAll = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const [sRes, rRes, stRes] = await Promise.all([
+      const [sRes, rRes, stRes, vRes] = await Promise.all([
         studentsAPI.getAll(),
         routesAPI.getAll(),
         stopsAPI.getAll(),
+        vehiclesAPI.getAll(),
       ]);
       setStudents(sRes.data || []);
       setRoutes(rRes.data || []);
       setStops(stRes.data || []);
+      setVehicles(vRes.data || []);
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
   }, []);
@@ -157,6 +160,10 @@ function StudentsPage() {
           <FormField label="Contact Number" required error={errs.contactNumber}><TextInput value={form.contactNumber} onChange={set('contactNumber')} placeholder="10-digit mobile" error={errs.contactNumber} /></FormField>
           <FormField label="Address" required error={errs.address} full><TextInput value={form.address} onChange={set('address')} placeholder="Residential address" error={errs.address} /></FormField>
           <FormField label="Monthly Fee (₹)" required error={errs.monthlyFee}><TextInput type="number" min="0" value={form.monthlyFee} onChange={set('monthlyFee')} placeholder="e.g. 1200" error={errs.monthlyFee} /></FormField>
+          <FormField label="Assigned Bus / Vehicle">
+            <SelectInput value={form.vehicle || ''} onChange={set('vehicle')} placeholder="-- Select Bus / Vehicle --"
+              options={vehicles.map((v) => ({ value: v._id, label: `${v.vehicleNumber} (${v.vehicleType})` }))} />
+          </FormField>
           <FormField label="Status">
             <SelectInput value={form.status} onChange={set('status')} options={[{ value: 'Active', label: 'Active' }, { value: 'Inactive', label: 'Inactive' }]} />
           </FormField>

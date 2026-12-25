@@ -58,6 +58,11 @@ const studentSchema = new mongoose.Schema(
       required: [true, 'Monthly transportation fee is required'],
       min: [0, 'Fee cannot be negative'],
     },
+    vehicle: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Vehicle',
+      default: null,
+    },
     feeDueDay: {
       type: Number,
       min: 1,
