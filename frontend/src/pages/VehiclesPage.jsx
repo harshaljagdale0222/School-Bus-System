@@ -73,9 +73,6 @@ function VehiclesPage() {
     { header: 'Type', accessor: 'vehicleType', sortable: true },
     { header: 'Capacity', accessor: 'capacity', sortable: true },
     { header: 'Fuel', accessor: 'fuelType' },
-    { header: 'Mileage', render: (r) => `${r.mileage} km/unit`, key: 'mileage' },
-    { header: 'Monthly EMI', render: (r) => `₹${(r.emiPerMonth || 0).toLocaleString('en-IN')}`, key: 'emi' },
-    { header: 'Est. Monthly Cost', render: (r) => r.estimatedMonthlyCost ? `₹${r.estimatedMonthlyCost.toLocaleString('en-IN')}` : '-', key: 'est' },
     { header: 'Status', render: (r) => <span className={`badge ${r.status === 'Active' ? 'badge-success' : r.status === 'Maintenance' ? 'badge-warning' : 'badge-navy'}`}>{r.status}</span>, key: 'status' },
     {
       header: 'Actions', key: 'actions', searchable: false,

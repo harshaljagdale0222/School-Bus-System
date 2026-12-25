@@ -110,7 +110,6 @@ function FuelMaintenancePage() {
           <FormField label="Date" required><TextInput type="date" value={fuelForm.date} onChange={setF('date')} /></FormField>
           <FormField label="Vehicle" required><SelectInput value={fuelForm.vehicle} onChange={setF('vehicle')} placeholder="-- Select Vehicle --" options={vehicles.map((v) => ({ value: v._id, label: `${v.vehicleNumber} (${v.vehicleType})` }))} /></FormField>
           <FormField label="Fuel Type"><SelectInput value={fuelForm.fuelType} onChange={setF('fuelType')} options={[{ value: 'Diesel', label: 'Diesel' }, { value: 'CNG', label: 'CNG' }, { value: 'Petrol', label: 'Petrol' }]} /></FormField>
-          <FormField label="km Since Last Fill"><TextInput type="number" min="0" value={fuelForm.kmSinceLastFill} onChange={setF('kmSinceLastFill')} placeholder="0 for first fill" /></FormField>
           <FormField label="Quantity (Litres / kg)" required><TextInput type="number" min="0.1" step="0.1" value={fuelForm.quantity} onChange={setF('quantity')} /></FormField>
           <FormField label="Rate per Unit (₹)" required><TextInput type="number" min="0" step="0.01" value={fuelForm.unitRate} onChange={setF('unitRate')} /></FormField>
           <FormField label="Notes" full><TextAreaInput value={fuelForm.notes} onChange={setF('notes')} rows={2} /></FormField>
