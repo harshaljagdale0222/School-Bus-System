@@ -111,12 +111,6 @@ function VehiclesPage() {
           <FormField label="Seating Capacity" required error={errs.capacity}><TextInput type="number" min="1" value={form.capacity} onChange={set('capacity')} placeholder="e.g. 40" error={errs.capacity} /></FormField>
           <FormField label="Fuel Type"><SelectInput value={form.fuelType} onChange={set('fuelType')} options={[{ value: 'Diesel', label: 'Diesel' }, { value: 'CNG', label: 'CNG' }, { value: 'Petrol', label: 'Petrol' }]} /></FormField>
           <FormField label="Mileage (km per litre/kg)" required error={errs.mileage} hint="Actual average mileage of this vehicle"><TextInput type="number" min="0.1" step="0.1" value={form.mileage} onChange={set('mileage')} placeholder="e.g. 5.5" error={errs.mileage} /></FormField>
-          <FormField label="Monthly EMI (₹)"><TextInput type="number" min="0" value={form.emiPerMonth} onChange={set('emiPerMonth')} placeholder="0 if fully paid" /></FormField>
-          <FormField label="Annual Insurance (₹)"><TextInput type="number" min="0" value={form.insurancePerYear} onChange={set('insurancePerYear')} placeholder="e.g. 42000" /></FormField>
-          <FormField label="Monthly Repair / Maintenance (₹)"><TextInput type="number" min="0" value={form.repairAndMaintenance} onChange={set('repairAndMaintenance')} placeholder="e.g. 4500" /></FormField>
-          <FormField label="Tyre Replacement Cost (₹)"><TextInput type="number" min="0" value={form.tyreCost} onChange={set('tyreCost')} placeholder="e.g. 60000" /></FormField>
-          <FormField label="Tyre Life (Months)"><TextInput type="number" min="1" value={form.tyreLife} onChange={set('tyreLife')} placeholder="e.g. 24" /></FormField>
-          <FormField label="Papers / Yearly Fees Monthly Alloc. (₹)" hint="Road tax, permit, renewal etc. divided per month"><TextInput type="number" min="0" value={form.papersMonthlyFee} onChange={set('papersMonthlyFee')} placeholder="e.g. 2500" /></FormField>
           <FormField label="Status"><SelectInput value={form.status} onChange={set('status')} options={[{ value: 'Active', label: 'Active' }, { value: 'Maintenance', label: 'Under Maintenance' }, { value: 'Inactive', label: 'Inactive' }]} /></FormField>
         </form>
       </Modal>
