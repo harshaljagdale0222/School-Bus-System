@@ -125,12 +125,12 @@ export default function FeesPage() {
   };
 
   const cols = [
-    { label: 'Student', key: 'student', render: (r) => r.student?.name || '-' },
-    { label: 'Class', key: 'class', render: (r) => r.student?.class || '-' },
-    { label: 'Fee Month', key: 'feeMonth' },
-    { label: 'Base Fee', key: 'baseFee', render: (r) => INR(r.baseFee) },
-    { label: 'Paid', key: 'amountPaid', render: (r) => INR(r.amountPaid) },
-    { label: 'Pending', key: 'pendingAmount', render: (r) => {
+    { header: 'Student', key: 'student', render: (r) => r.student?.name || '-' },
+    { header: 'Class', key: 'class', render: (r) => r.student?.class || r.student?.classGrade || '-' },
+    { header: 'Fee Month', key: 'feeMonth' },
+    { header: 'Base Fee', key: 'baseFee', render: (r) => INR(r.baseFee) },
+    { header: 'Paid', key: 'amountPaid', render: (r) => INR(r.amountPaid) },
+    { header: 'Pending', key: 'pendingAmount', render: (r) => {
       const base = r.netFeeDue ?? r.baseFee ?? 0;
       const paid = r.amountPaid ?? 0;
       const diff = base - paid;
@@ -138,10 +138,16 @@ export default function FeesPage() {
         ? <strong style={{ color: '#15803d' }}>Extra Paid: {INR(Math.abs(diff))}</strong>
         : INR(r.pendingAmount ?? diff);
     }},
-    { label: 'Status', key: 'paymentStatus', render: (r) => statusBadge(r.paymentStatus) },
-    { label: 'Mode', key: 'paymentMode' },
-    { label: 'Date', key: 'paymentDate', render: (r) => r.paymentDate ? new Date(r.paymentDate).toLocaleDateString('en-IN') : '-' },
-    { label: 'Actions', key: '_id', render: (r) => (
+    { header: 'Status', key: 'paymentStatus', render: (r) => {
+      const base = r.netFeeDue ?? r.baseFee ?? 0;
+      const paid = r.amountPaid ?? 0;
+      const pending = r.pendingAmount ?? Math.max(0, base - paid);
+      const st = r.paymentStatus || (pending <= 0 ? 'Paid' : paid > 0 ? 'Partial' : 'Unpaid');
+      return statusBadge(st);
+    }},
+    { header: 'Mode', key: 'paymentMode' },
+    { header: 'Date', key: 'paymentDate', render: (r) => r.paymentDate ? new Date(r.paymentDate).toLocaleDateString('en-IN') : '-' },
+    { header: 'Actions', key: '_id', render: (r) => (
       <div style={{ display: 'flex', gap: 6 }}>
         <button className="btn btn-sm btn-outline-primary" onClick={() => { setShowHistory(r.student); loadHistory(r.student?._id); }}>History</button>
         <button className="btn btn-sm" style={{ background: '#16a34a', color: '#fff', border: 'none' }} onClick={() => sendWhatsApp(r)}>WhatsApp</button>
