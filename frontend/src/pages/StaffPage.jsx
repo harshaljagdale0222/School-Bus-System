@@ -7,7 +7,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog';
 import { FormField, TextInput, SelectInput } from '../components/common/FormField';
 import { useToast } from '../context/ToastContext';
 import { staffAPI, vehiclesAPI } from '../services/api';
-import { exportToExcel } from '../utils/exportUtils';
+import { exportToExcel, exportToPDF } from '../utils/exportUtils';
 
 const EMPTY = { name: '', role: 'Driver', contactNumber: '', address: '', licenseNumber: '', assignedVehicle: '', payType: 'Monthly', monthlySalary: '', advanceTaken: '', advanceDate: '', dailyWage: '', overtimeRatePerHour: 100, extraTripRate: 150, status: 'Active' };
 
@@ -80,6 +80,34 @@ function StaffPage() {
       <PageHeader title="Driver & Attendant Management" subtitle={`${staff.length} staff members`}
         actions={
           <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              className="btn btn-outline btn-sm"
+              onClick={() => {
+                const pdfCols = [
+                  { label: 'ID', key: 'id' },
+                  { label: 'Name', key: 'name' },
+                  { label: 'Role', key: 'role' },
+                  { label: 'Contact', key: 'contact' },
+                  { label: 'Vehicle', key: 'vehicle' },
+                  { label: 'Salary', key: 'salary' },
+                  { label: 'Advance', key: 'advance' },
+                  { label: 'Remaining', key: 'remaining' },
+                ];
+                const pdfRows = staff.map((s) => ({
+                  id: s.staffId || '-',
+                  name: s.name || '-',
+                  role: s.role || '-',
+                  contact: s.contactNumber || '-',
+                  vehicle: s.assignedVehicle?.vehicleNumber || '-',
+                  salary: `Rs. ${s.monthlySalary || 0}`,
+                  advance: `Rs. ${s.advanceTaken || 0}`,
+                  remaining: `Rs. ${Math.max(0, (s.monthlySalary || 0) - (s.advanceTaken || 0))}`,
+                }));
+                exportToPDF('Driver & Staff Salary Report', pdfCols, pdfRows);
+              }}
+            >
+              Export PDF
+            </button>
             <button
               className="btn btn-outline btn-sm"
               onClick={() => {
